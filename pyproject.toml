@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twod2threed"
+version = "0.1.0"
+description = "A simple ASE/MACE workflow for transforming layered 2D structures into covalently bonded 3D structures."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "2DTo3D contributors"}
+]
+dependencies = [
+    "ase>=3.22",
+    "numpy>=1.23",
+    "torch>=2.0",
+]
+
+[project.optional-dependencies]
+mace = [
+    "mace-torch",
+]
+dev = [
+    "pytest>=7",
+]
+
+[project.scripts]
+twod2threed = "twod2threed.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

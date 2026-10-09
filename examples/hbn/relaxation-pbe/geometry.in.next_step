@@ -1,0 +1,14 @@
+# 
+# This is the geometry file that corresponds to the current relaxation step.
+# If you do not want this file to be written, set the "write_restart_geometry" flag to .false.
+#  aims_uuid : DFC233F0-6F1A-4762-A2AB-CB08CE1126B9                                                                        
+# 
+lattice_vector      2.565294147635     -0.002061420108     -0.010359310083
+lattice_vector     -1.283553819271      2.219833555708     -0.005506970731
+lattice_vector      0.002669913413     -0.001760610470      6.286703188690
+atom       0.427572906101      2.217844819903      2.267835893332 B
+atom       1.710820208580      1.477018224458      2.790048560847 N
+atom      -0.853881883911      1.478687577232      4.372145469149 B
+atom       0.429365379951      0.737861122719      4.894358189367 N
+atom       0.429957414076      0.737469117232      6.466095719687 B
+atom       1.713204616192     -0.003357329001      6.988308483010 N

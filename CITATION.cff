@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "2DTo3D"
+message: "If you use 2DTo3D in your research, please cite the associated software release."
+type: software
+authors:
+  - family-names: "Contributors"
+version: 0.1.0
+date-released: 2026-10-07
+license: MIT

@@ -1,0 +1,110 @@
+/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
+/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/mace/calculators/mace.py:226: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  torch.load(f=model_path, map_location=device)
+/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/io/formats.py:643: FutureWarning: FHI-aims IO is moving to the ase-io-aims plugin. To test, install the plugin (`pip install ase-io-aims`) and use `read(..., format=aims-plugin)`. This functionality will be removed at a later date and `format=aims` will be used for new functionality.
+  yield read(filename, **kwargs)
+/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch_dftd/torch_dftd3_calculator.py:98: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /pytorch/torch/csrc/utils/tensor_new.cpp:253.)
+  cell: Optional[Tensor] = torch.tensor(
+Traceback (most recent call last):
+  File "/home/users/jdelima/softwares/miniconda3/bin/twod2threed", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/users/jdelima/twod2threed/src/twod2threed/cli.py", line 177, in main
+    workflow.run()
+  File "/home/users/jdelima/twod2threed/src/twod2threed/workflow.py", line 414, in run
+    self.final_relaxation()
+  File "/home/users/jdelima/twod2threed/src/twod2threed/workflow.py", line 374, in final_relaxation
+    self._relax(
+  File "/home/users/jdelima/twod2threed/src/twod2threed/workflow.py", line 165, in _relax
+    optimizer.run(fmax=self.fmax, steps=self.max_steps)
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/optimize/optimize.py", line 506, in run
+    return Dynamics.run(self, steps=steps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/optimize/optimize.py", line 375, in run
+    for converged in Dynamics.irun(self, steps=steps):
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/optimize/optimize.py", line 348, in irun
+    gradient = self.optimizable.get_gradient()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/filters.py", line 31, in get_gradient
+    return -self.filterobj.get_forces().ravel()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/filters.py", line 757, in get_forces
+    forces = UnitCellFilter.get_forces(self, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/filters.py", line 465, in get_forces
+    stress = self.atoms.get_stress(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/atoms.py", line 2050, in get_stress
+    stress = self._calc.get_stress(self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/calculators/abc.py", line 34, in get_stress
+    return self.get_property('stress', atoms)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/calculators/calculator.py", line 517, in get_property
+    self.calculate(atoms, [name], system_changes)
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/calculators/mixing.py", line 97, in calculate
+    self.results = self.mixer.get_properties(properties, atoms)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/calculators/mixing.py", line 52, in get_properties
+    get_property(prop)
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/calculators/mixing.py", line 33, in get_property
+    contribs = [calc.get_property(prop, atoms) for calc in self.calcs]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/calculators/calculator.py", line 517, in get_property
+    self.calculate(atoms, [name], system_changes)
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/mace/calculators/mace.py", line 635, in calculate
+    out = model(
+          ^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/mace/modules/models.py", line 549, in forward
+    node_feats, sc = interaction(
+                     ^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/mace/modules/blocks.py", line 791, in forward
+    mji = self.conv_tp(
+          ^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/e3nn/o3/_tensor_product/_tensor_product.py", line 529, in forward
+    return self._compiled_main_left_right(x, y, real_weight)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: The following operation failed in the TorchScript interpreter.
+Traceback of TorchScript, serialized code (most recent call last):
+  File "code/__torch__/torch/fx/graph_module/___torch_mangle_11.py", line 141, in forward
+    reshape_34 = torch.reshape(einsum_23, [getitem_4, 1792])
+    _17 = [reshape_12, reshape_14, reshape_17, reshape_20, reshape_22, reshape_25, reshape_27, reshape_29, reshape_32, reshape_34]
+    cat = torch.cat(_17, 1)
+          ~~~~~~~~~ <--- HERE
+    return torch.reshape(cat, add_3)
+
+Traceback of TorchScript, original code (most recent call last):
+  File "<eval_with_key>.127", line 115, in forward
+    einsum_23 = torch.functional.einsum('dbca,dbc->dba', tensordot_3, reshape_33);  tensordot_3 = reshape_33 = None
+    reshape_34 = einsum_23.reshape(getitem_4, 1792);  einsum_23 = getitem_4 = None
+    cat = torch.cat([reshape_12, reshape_14, reshape_17, reshape_20, reshape_22, reshape_25, reshape_27, reshape_29, reshape_32, reshape_34], dim = 1);  reshape_12 = reshape_14 = reshape_17 = reshape_20 = reshape_22 = reshape_25 = reshape_27 = reshape_29 = reshape_32 = reshape_34 = None
+          ~~~~~~~~~ <--- HERE
+    reshape_35 = cat.reshape(add_3);  cat = add_3 = None
+    return reshape_35
+RuntimeError: CUDA out of memory. Tried to allocate 5.26 GiB. GPU 0 has a total capacity of 23.49 GiB of which 4.84 GiB is free. Including non-PyTorch memory, this process has 18.63 GiB memory in use. Of the allocated memory 11.16 GiB is allocated by PyTorch, and 7.16 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+

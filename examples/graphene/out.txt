@@ -1,0 +1,465 @@
+LD_LIBRARY_PATH=/home/users/jdelima/softwares/miniconda3/lib
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Using MACE model 'large' on CUDA (vdW=enabled).
+Using Materials Project MACE for MACECalculator with /home/users/jdelima/.cache/mace/MACE_MPtrj_20229model
+Using float64 for MACECalculator, which is slower but more accurate. Recommended for geometry optimization.
+Using TorchDFTD3Calculator for D3 dispersion corrections
+========================================
+         2DTo3D Workflow
+========================================
+
+--- Initial 2D Relaxation ---
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:52      -18.605200        0.000000
+
+--- Stacking 3 layers with 3.000 Å separation ---
+
+--- Relaxation of Stacked Structure ---
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:52      -55.834928        0.000000
+
+--- Applying In-Plane Strain (XY scaling factor: 0.990000) ---
+
+--- Relaxation Under In-Plane Strain ---
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:53      -55.815353        0.000000
+
+--- Progressive Z Compression (automatic mode: stop after persistent new z-directed covalent bonds) ---
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:53      -55.792933        0.024425
+BFGS:    1 17:01:53      -55.792967        0.023893
+BFGS:    2 17:01:53      -55.793736        0.000913
+Step 1/120 | Z length: 8.9500 Å | Compression: 0.0500 Å | Pressure: 12.626 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:54      -55.770067        0.026580
+BFGS:    1 17:01:54      -55.770107        0.025965
+BFGS:    2 17:01:54      -55.770969        0.001298
+Step 2/120 | Z length: 8.9000 Å | Compression: 0.1000 Å | Pressure: 12.513 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:54      -55.746050        0.028652
+BFGS:    1 17:01:54      -55.746096        0.027939
+BFGS:    2 17:01:54      -55.747030        0.001718
+Step 3/120 | Z length: 8.8500 Å | Compression: 0.1500 Å | Pressure: 12.366 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:54      -55.720797        0.031451
+BFGS:    1 17:01:54      -55.720852        0.030592
+BFGS:    2 17:01:54      -55.721887        0.002217
+Step 4/120 | Z length: 8.8000 Å | Compression: 0.2000 Å | Pressure: 12.187 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:54      -55.694238        0.035212
+BFGS:    1 17:01:54      -55.694307        0.034137
+BFGS:    2 17:01:54      -55.695460        0.002783
+Step 5/120 | Z length: 8.7500 Å | Compression: 0.2500 Å | Pressure: 11.978 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:54      -55.666284        0.040061
+BFGS:    1 17:01:54      -55.666374        0.038674
+BFGS:    2 17:01:54      -55.667685        0.003385
+Step 6/120 | Z length: 8.7000 Å | Compression: 0.3000 Å | Pressure: 11.746 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:54      -55.636828        0.046046
+BFGS:    1 17:01:54      -55.636947        0.044222
+BFGS:    2 17:01:54      -55.638445        0.003980
+Step 7/120 | Z length: 8.6500 Å | Compression: 0.3500 Å | Pressure: 11.496 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:54      -55.605733        0.053125
+BFGS:    1 17:01:54      -55.605890        0.050710
+BFGS:    2 17:01:54      -55.607607        0.004511
+Step 8/120 | Z length: 8.6000 Å | Compression: 0.4000 Å | Pressure: 11.235 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:54      -55.572817        0.061162
+BFGS:    1 17:01:55      -55.573025        0.057974
+BFGS:    2 17:01:55      -55.574977        0.004922
+Step 9/120 | Z length: 8.5500 Å | Compression: 0.4500 Å | Pressure: 10.972 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:55      -55.537889        0.069953
+BFGS:    1 17:01:55      -55.538160        0.065795
+BFGS:    2 17:01:55      -55.540355        0.005166
+BFGS:    3 17:01:55      -55.540370        0.000416
+Step 10/120 | Z length: 8.5000 Å | Compression: 0.5000 Å | Pressure: 10.714 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:55      -55.501110        0.072902
+BFGS:    1 17:01:55      -55.501404        0.068058
+BFGS:    2 17:01:55      -55.503487        0.004495
+Step 11/120 | Z length: 8.4500 Å | Compression: 0.5500 Å | Pressure: 10.467 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:55      -55.461057        0.087764
+BFGS:    1 17:01:55      -55.461481        0.081177
+BFGS:    2 17:01:55      -55.464094        0.004950
+Step 12/120 | Z length: 8.4000 Å | Compression: 0.6000 Å | Pressure: 10.234 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:55      -55.418508        0.097869
+BFGS:    1 17:01:55      -55.419033        0.089745
+BFGS:    2 17:01:55      -55.421905        0.004659
+Step 13/120 | Z length: 8.3500 Å | Compression: 0.6500 Å | Pressure: 10.020 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:55      -55.372938        0.106739
+BFGS:    1 17:01:55      -55.373560        0.097080
+BFGS:    2 17:01:55      -55.376622        0.004126
+Step 14/120 | Z length: 8.3000 Å | Compression: 0.7000 Å | Pressure: 9.821 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:55      -55.324036        0.114657
+BFGS:    1 17:01:55      -55.324751        0.103501
+BFGS:    2 17:01:55      -55.327967        0.003479
+Step 15/120 | Z length: 8.2500 Å | Compression: 0.7500 Å | Pressure: 9.635 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:55      -55.271554        0.121421
+BFGS:    1 17:01:56      -55.272353        0.108893
+BFGS:    2 17:01:56      -55.275691        0.002838
+Step 16/120 | Z length: 8.2000 Å | Compression: 0.8000 Å | Pressure: 9.453 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:56      -55.215288        0.126860
+BFGS:    1 17:01:56      -55.216158        0.113162
+BFGS:    2 17:01:56      -55.219586        0.002397
+Step 17/120 | Z length: 8.1500 Å | Compression: 0.8500 Å | Pressure: 9.266 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:56      -55.155076        0.130927
+BFGS:    1 17:01:56      -55.156001        0.116307
+BFGS:    2 17:01:56      -55.159490        0.002369
+Step 18/120 | Z length: 8.1000 Å | Compression: 0.9000 Å | Pressure: 9.060 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:56      -55.090808        0.133726
+BFGS:    1 17:01:56      -55.091771        0.118438
+BFGS:    2 17:01:56      -55.095297        0.002743
+Step 19/120 | Z length: 8.0500 Å | Compression: 0.9500 Å | Pressure: 8.824 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:56      -55.022436        0.135514
+BFGS:    1 17:01:56      -55.023424        0.119771
+BFGS:    2 17:01:56      -55.026972        0.003315
+Step 20/120 | Z length: 8.0000 Å | Compression: 1.0000 Å | Pressure: 8.543 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:56      -54.949955        0.136669
+BFGS:    1 17:01:56      -54.950960        0.120609
+BFGS:    2 17:01:56      -54.954522        0.003703
+Step 21/120 | Z length: 7.9500 Å | Compression: 1.0500 Å | Pressure: 8.208 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:56      -54.873410        0.137657
+BFGS:    1 17:01:56      -54.874428        0.121319
+BFGS:    2 17:01:56      -54.878008        0.003971
+Step 22/120 | Z length: 7.9000 Å | Compression: 1.1000 Å | Pressure: 7.811 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:56      -54.792875        0.138958
+BFGS:    1 17:01:56      -54.793912        0.122274
+BFGS:    2 17:01:57      -54.797521        0.004164
+Step 23/120 | Z length: 7.8500 Å | Compression: 1.1500 Å | Pressure: 7.346 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:57      -54.708445        0.141014
+BFGS:    1 17:01:57      -54.709512        0.123812
+BFGS:    2 17:01:57      -54.713171        0.004394
+Step 24/120 | Z length: 7.8000 Å | Compression: 1.2000 Å | Pressure: 6.813 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:57      -54.620219        0.144159
+BFGS:    1 17:01:57      -54.621332        0.126179
+BFGS:    2 17:01:57      -54.625065        0.004770
+Step 25/120 | Z length: 7.7500 Å | Compression: 1.2500 Å | Pressure: 6.216 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:57      -54.528292        0.148593
+BFGS:    1 17:01:57      -54.529472        0.129505
+BFGS:    2 17:01:57      -54.533308        0.005308
+BFGS:    3 17:01:57      -54.533313        0.000327
+Step 26/120 | Z length: 7.7000 Å | Compression: 1.3000 Å | Pressure: 5.561 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:57      -54.433065        0.149354
+BFGS:    1 17:01:57      -54.434255        0.129530
+BFGS:    2 17:01:57      -54.437974        0.005239
+BFGS:    3 17:01:57      -54.437980        0.000174
+Step 27/120 | Z length: 7.6500 Å | Compression: 1.3500 Å | Pressure: 4.858 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:58      -54.334016        0.155216
+BFGS:    1 17:01:58      -54.335297        0.133736
+BFGS:    2 17:01:58      -54.339109        0.005918
+BFGS:    3 17:01:58      -54.339117        0.000219
+Step 28/120 | Z length: 7.6000 Å | Compression: 1.4000 Å | Pressure: 4.117 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:58      -54.231409        0.162174
+BFGS:    1 17:01:58      -54.232803        0.138689
+BFGS:    2 17:01:58      -54.236727        0.006429
+BFGS:    3 17:01:59      -54.236735        0.000255
+Step 29/120 | Z length: 7.5500 Å | Compression: 1.4500 Å | Pressure: 3.352 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:59      -54.125234        0.169942
+BFGS:    1 17:01:59      -54.126759        0.144159
+BFGS:    2 17:01:59      -54.130805        0.006726
+BFGS:    3 17:01:59      -54.130814        0.000275
+Step 30/120 | Z length: 7.5000 Å | Compression: 1.5000 Å | Pressure: 2.573 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:01:59      -54.015448        0.178148
+BFGS:    1 17:01:59      -54.017117        0.149865
+BFGS:    2 17:01:59      -54.021291        0.006769
+BFGS:    3 17:02:00      -54.021300        0.000273
+Step 31/120 | Z length: 7.4500 Å | Compression: 1.5500 Å | Pressure: 1.793 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:00      -53.901987        0.186343
+BFGS:    1 17:02:00      -53.903806        0.155499
+BFGS:    2 17:02:00      -53.908106        0.006523
+BFGS:    3 17:02:00      -53.908114        0.000250
+Step 32/120 | Z length: 7.4000 Å | Compression: 1.6000 Å | Pressure: 1.021 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:00      -53.784771        0.194026
+BFGS:    1 17:02:00      -53.786738        0.160737
+BFGS:    2 17:02:00      -53.791154        0.005965
+BFGS:    3 17:02:00      -53.791161        0.000208
+Step 33/120 | Z length: 7.3500 Å | Compression: 1.6500 Å | Pressure: 0.266 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:00      -53.663717        0.200669
+BFGS:    1 17:02:00      -53.665815        0.165265
+BFGS:    2 17:02:00      -53.670334        0.005075
+BFGS:    3 17:02:00      -53.670338        0.000153
+Step 34/120 | Z length: 7.3000 Å | Compression: 1.7000 Å | Pressure: -0.463 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:00      -53.538741        0.205751
+BFGS:    1 17:02:00      -53.540943        0.168783
+BFGS:    2 17:02:00      -53.545544        0.003846
+Step 35/120 | Z length: 7.2500 Å | Compression: 1.7500 Å | Pressure: -1.160 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:00      -53.409510        0.212758
+BFGS:    1 17:02:00      -53.411862        0.174265
+BFGS:    2 17:02:00      -53.416698        0.002310
+Step 36/120 | Z length: 7.2000 Å | Compression: 1.8000 Å | Pressure: -1.816 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:00      -53.276607        0.211704
+BFGS:    1 17:02:00      -53.278938        0.173654
+BFGS:    2 17:02:01      -53.283732        0.000347
+Step 37/120 | Z length: 7.1500 Å | Compression: 1.8500 Å | Pressure: -2.423 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:01      -53.139664        0.207532
+BFGS:    1 17:02:01      -53.141909        0.171008
+BFGS:    2 17:02:01      -53.146610        0.001884
+Step 38/120 | Z length: 7.1000 Å | Compression: 1.9000 Å | Pressure: -2.968 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:01      -52.998670        0.200235
+BFGS:    1 17:02:01      -53.000767        0.166279
+BFGS:    2 17:02:01      -53.005330        0.004341
+Step 39/120 | Z length: 7.0500 Å | Compression: 1.9500 Å | Pressure: -3.433 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:01      -52.853658        0.189779
+BFGS:    1 17:02:01      -52.855553        0.159328
+BFGS:    2 17:02:01      -52.859921        0.006991
+BFGS:    3 17:02:01      -52.859929        0.000171
+Step 40/120 | Z length: 7.0000 Å | Compression: 2.0000 Å | Pressure: -3.793 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:01      -52.704246        0.182351
+BFGS:    1 17:02:01      -52.706006        0.155377
+BFGS:    2 17:02:01      -52.710430        0.010712
+BFGS:    3 17:02:01      -52.710449        0.000441
+Step 41/120 | Z length: 6.9500 Å | Compression: 2.0500 Å | Pressure: -4.016 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:01      -52.551188        0.167949
+BFGS:    1 17:02:01      -52.552693        0.145609
+BFGS:    2 17:02:01      -52.556912        0.014476
+BFGS:    3 17:02:01      -52.556950        0.000880
+Step 42/120 | Z length: 6.9000 Å | Compression: 2.1000 Å | Pressure: -4.060 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:01      -52.394269        0.150613
+BFGS:    1 17:02:01      -52.395493        0.133212
+BFGS:    2 17:02:02      -52.399432        0.018799
+BFGS:    3 17:02:02      -52.399502        0.001610
+Step 43/120 | Z length: 6.8500 Å | Compression: 2.1500 Å | Pressure: -3.876 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:02      -52.233540        0.130466
+BFGS:    1 17:02:02      -52.234467        0.117995
+BFGS:    2 17:02:02      -52.238023        0.024104
+BFGS:    3 17:02:02      -52.238149        0.002846
+Step 44/120 | Z length: 6.8000 Å | Compression: 2.2000 Å | Pressure: -3.409 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:02      -52.069038        0.107596
+BFGS:    1 17:02:02      -52.069676        0.099710
+BFGS:    2 17:02:02      -52.072696        0.031434
+BFGS:    3 17:02:02      -52.072937        0.005089
+BFGS:    4 17:02:02      -52.072944        0.000182
+Step 45/120 | Z length: 6.7500 Å | Compression: 2.2500 Å | Pressure: -2.607 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:02      -51.900977        0.079940
+BFGS:    1 17:02:02      -51.901332        0.075940
+BFGS:    2 17:02:02      -51.903412        0.040738
+BFGS:    3 17:02:02      -51.903874        0.008696
+BFGS:    4 17:02:02      -51.903899        0.000659
+Step 46/120 | Z length: 6.7000 Å | Compression: 2.3000 Å | Pressure: -1.418 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:02      -51.729002        0.051440
+BFGS:    1 17:02:02      -51.729152        0.050193
+BFGS:    2 17:02:02      -51.729051        0.077168
+BFGS:    3 17:02:02      -51.730840        0.018157
+BFGS:    4 17:02:02      -51.730995        0.004297
+Step 47/120 | Z length: 6.6500 Å | Compression: 2.3500 Å | Pressure: 0.212 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:03      -51.553165        0.019845
+BFGS:    1 17:02:03      -51.553187        0.019945
+BFGS:    2 17:02:03      -51.538251        0.246304
+BFGS:    3 17:02:03      -51.553530        0.019878
+BFGS:    4 17:02:03      -51.553824        0.017122
+BFGS:    5 17:02:03      -51.552490        0.062844
+BFGS:    6 17:02:03      -51.554108        0.009250
+BFGS:    7 17:02:03      -51.554173        0.003828
+Step 48/120 | Z length: 6.6000 Å | Compression: 2.4000 Å | Pressure: 2.325 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:03      -51.373640        0.017207
+BFGS:    1 17:02:03      -51.373657        0.017814
+BFGS:    2 17:02:03      -51.374466        0.039404
+BFGS:    3 17:02:03      -51.377917        0.094463
+BFGS:    4 17:02:03      -51.391708        0.212137
+BFGS:    5 17:02:03      -51.436624        0.273368
+BFGS:    6 17:02:03      -49.880975        6.374550
+BFGS:    7 17:02:03      -51.444205        0.229672
+BFGS:    8 17:02:03      -51.449179        0.178065
+BFGS:    9 17:02:03      -51.453117        0.113127
+BFGS:   10 17:02:03      -51.454547        0.020741
+BFGS:   11 17:02:03      -51.454604        0.001710
+Step 49/120 | Z length: 6.5500 Å | Compression: 2.4500 Å | Pressure: 1.749 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:03      -51.307220        0.285742
+BFGS:    1 17:02:04      -51.311087        0.189096
+BFGS:    2 17:02:04      -51.314365        0.020742
+BFGS:    3 17:02:04      -51.314410        0.001913
+Step 50/120 | Z length: 6.5000 Å | Compression: 2.5000 Å | Pressure: 4.410 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:04      -51.162290        0.372800
+BFGS:    1 17:02:04      -51.168608        0.222635
+BFGS:    2 17:02:04      -51.172440        0.025233
+BFGS:    3 17:02:04      -51.172495        0.002198
+Step 51/120 | Z length: 6.4500 Å | Compression: 2.5500 Å | Pressure: 7.567 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:04      -51.014565        0.464687
+BFGS:    1 17:02:04      -51.023961        0.246533
+BFGS:    2 17:02:04      -51.028008        0.028315
+BFGS:    3 17:02:04      -51.028067        0.002259
+Step 52/120 | Z length: 6.4000 Å | Compression: 2.6000 Å | Pressure: 11.363 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:04      -50.862527        0.564313
+BFGS:    1 17:02:04      -50.875754        0.261911
+BFGS:    2 17:02:04      -50.879763        0.029984
+BFGS:    3 17:02:04      -50.879820        0.002128
+Step 53/120 | Z length: 6.3500 Å | Compression: 2.6500 Å | Pressure: 15.944 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:04      -50.704612        0.665598
+BFGS:    1 17:02:04      -50.722205        0.267855
+BFGS:    2 17:02:04      -50.725964        0.029907
+BFGS:    3 17:02:04      -50.726015        0.001834
+Step 54/120 | Z length: 6.3000 Å | Compression: 2.7000 Å | Pressure: 21.446 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:04      -50.538971        0.761320
+BFGS:    1 17:02:04      -50.561088        0.265916
+BFGS:    2 17:02:05      -50.564483        0.028237
+BFGS:    3 17:02:05      -50.564524        0.001463
+Step 55/120 | Z length: 6.2500 Å | Compression: 2.7500 Å | Pressure: 27.982 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:05      -50.363531        0.845250
+BFGS:    1 17:02:05      -50.389928        0.259831
+BFGS:    2 17:02:05      -50.392958        0.025757
+BFGS:    3 17:02:05      -50.392989        0.001121
+Step 56/120 | Z length: 6.2000 Å | Compression: 2.8000 Å | Pressure: 35.619 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:05      -50.176107        0.913150
+BFGS:    1 17:02:05      -50.206228        0.254220
+BFGS:    2 17:02:05      -50.208997        0.023396
+BFGS:    3 17:02:05      -50.209022        0.000869
+Step 57/120 | Z length: 6.1500 Å | Compression: 2.8500 Å | Pressure: 44.344 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:05      -49.974821        0.963187
+BFGS:    1 17:02:05      -50.007909        0.252801
+BFGS:    2 17:02:05      -50.010578        0.021974
+BFGS:    3 17:02:05      -50.010599        0.000723
+Step 58/120 | Z length: 6.1000 Å | Compression: 2.9000 Å | Pressure: 54.040 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:05      -49.758355        0.995671
+BFGS:    1 17:02:05      -49.793590        0.257555
+BFGS:    2 17:02:05      -49.796345        0.022104
+BFGS:    3 17:02:05      -49.796366        0.000686
+Step 59/120 | Z length: 6.0500 Å | Compression: 2.9500 Å | Pressure: 64.477 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:05      -49.526300        1.012195
+BFGS:    1 17:02:05      -49.562886        0.268898
+BFGS:    2 17:02:06      -49.565927        0.024103
+BFGS:    3 17:02:06      -49.565953        0.000757
+Step 60/120 | Z length: 6.0000 Å | Compression: 3.0000 Å | Pressure: 75.336 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:06      -49.279358        1.014396
+BFGS:    1 17:02:06      -49.316517        0.285235
+BFGS:    2 17:02:06      -49.320036        0.027625
+BFGS:    3 17:02:06      -49.320071        0.000937
+Step 61/120 | Z length: 5.9500 Å | Compression: 3.0500 Å | Pressure: 86.297 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:06      -49.019237        1.003046
+BFGS:    1 17:02:06      -49.056164        0.304021
+BFGS:    2 17:02:06      -49.060320        0.032403
+BFGS:    3 17:02:06      -49.060370        0.001255
+Step 62/120 | Z length: 5.9000 Å | Compression: 3.1000 Å | Pressure: 97.126 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:06      -48.748178        0.978080
+BFGS:    1 17:02:06      -48.784029        0.323129
+BFGS:    2 17:02:06      -48.788949        0.037537
+BFGS:    3 17:02:06      -48.789019        0.001722
+Step 63/120 | Z length: 5.8500 Å | Compression: 3.1500 Å | Pressure: 107.721 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:06      -48.468476        0.940064
+BFGS:    1 17:02:06      -48.502377        0.338955
+BFGS:    2 17:02:06      -48.508072        0.041979
+BFGS:    3 17:02:06      -48.508166        0.002413
+Step 64/120 | Z length: 5.8000 Å | Compression: 3.2000 Å | Pressure: 118.177 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:06      -48.181739        0.890905
+BFGS:    1 17:02:06      -48.212891        0.348531
+BFGS:    2 17:02:07      -48.219216        0.045428
+BFGS:    3 17:02:07      -48.219329        0.004173
+Step 65/120 | Z length: 5.7500 Å | Compression: 3.2500 Å | Pressure: 128.791 GPa | new z-bonds: 0
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:07      -47.888226        0.832275
+BFGS:    1 17:02:07      -47.915964        0.352128
+BFGS:    2 17:02:07      -47.922689        0.051907
+BFGS:    3 17:02:07      -47.922821        0.013850
+BFGS:    4 17:02:07      -47.922832        0.020939
+BFGS:    5 17:02:07      -47.922863        0.047750
+BFGS:    6 17:02:07      -47.922958        0.068389
+BFGS:    7 17:02:07      -47.923356        0.159769
+BFGS:    8 17:02:07      -47.916619        1.267895
+BFGS:    9 17:02:07      -47.943682        0.793424
+BFGS:   10 17:02:07      -47.952162        0.893785
+BFGS:   11 17:02:07      -48.040334        1.814902
+BFGS:   12 17:02:07      -48.374801        3.565138
+BFGS:   13 17:02:07      -49.461852        5.014277
+BFGS:   14 17:02:07      -44.818924       39.215154
+BFGS:   15 17:02:07      -50.090368        2.719809
+BFGS:   16 17:02:07      -50.217669        1.989194
+BFGS:   17 17:02:07      -50.331351        1.034346
+BFGS:   18 17:02:07      -50.342815        0.595812
+BFGS:   19 17:02:08      -50.347103        0.260048
+BFGS:   20 17:02:08      -50.348699        0.027504
+BFGS:   21 17:02:08      -50.348718        0.003106
+Step 66/120 | Z length: 5.7000 Å | Compression: 3.3000 Å | Pressure: 133.001 GPa | new z-bonds: 1
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:08      -50.041663        1.492763
+BFGS:    1 17:02:08      -50.073941        0.408988
+BFGS:    2 17:02:08      -50.077567        0.161079
+BFGS:    3 17:02:08      -50.078238        0.003580
+Step 67/120 | Z length: 5.6500 Å | Compression: 3.3500 Å | Pressure: 147.525 GPa | new z-bonds: 3
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:08      -49.737050        1.531813
+BFGS:    1 17:02:08      -49.771047        0.431679
+BFGS:    2 17:02:08      -49.775140        0.176508
+BFGS:    3 17:02:08      -49.775972        0.004763
+Step 68/120 | Z length: 5.6000 Å | Compression: 3.4000 Å | Pressure: 163.582 GPa | new z-bonds: 3
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:08      -49.399481        1.555156
+BFGS:    1 17:02:08      -49.434841        0.449375
+BFGS:    2 17:02:08      -49.439313        0.191464
+BFGS:    3 17:02:08      -49.440320        0.005040
+BFGS:    4 17:02:08      -49.440321        0.000744
+Step 69/120 | Z length: 5.5500 Å | Compression: 3.4500 Å | Pressure: 180.966 GPa | new z-bonds: 3
+Compression stopped: 3 new z-directed covalent bond(s) detected for 3 consecutive step(s).
+
+--- Final Variable-Cell Relaxation ---
+      Step     Time          Energy          fmax
+BFGS:    0 17:02:09      -49.440321       32.361195
+BFGS:    1 17:02:09      -46.219981       22.933453
+BFGS:    2 17:02:09      -50.160482       12.944919
+BFGS:    3 17:02:09      -50.101548       26.076221
+BFGS:    4 17:02:09      -51.207312        7.651770
+BFGS:    5 17:02:09      -51.493329        4.170224
+BFGS:    6 17:02:09      -51.553976        2.850537
+BFGS:    7 17:02:09      -51.579482        0.493816
+BFGS:    8 17:02:09      -51.580541        0.043053
+BFGS:    9 17:02:09      -51.580578        0.011367
+BFGS:   10 17:02:10      -51.580582        0.007275
+BFGS:   11 17:02:10      -51.580582        0.000928
+
+[SUCCESS] 2D-to-3D workflow completed.
+Final structure: results/final_3d.xyz
