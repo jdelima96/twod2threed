@@ -185,7 +185,23 @@ class TwoDTo3DWorkflow:
             axis=self.stacking_axis,
             center=self.center_stack,
         )
-        self.atoms.calc = self.calculator
+        
+        # Remove all per-atom calculated properties inherited from
+        # the pre-stacking structure.
+        computed_arrays = {
+            "forces",
+            "momenta",
+            "velocities",
+        }
+
+        for key in list(self.atoms.arrays):
+            if key in computed_arrays:
+                del self.atoms.arrays[key]
+
+        # The structure has changed, so any previous calculator state
+        # is no longer valid.
+        self.atoms.calc = None
+
         self._save("stacked.xyz")
 
     def relax_stacked_structure(self) -> None:

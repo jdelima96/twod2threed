@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import argparse
 
-from .structure.matching import compare_structures, format_match_result
-from .structure.symmetry import (
-    format_unit_cell_result,
-    generate_unit_cells,
-)
-from .workflow import TwoDTo3DWorkflow, create_mace_calculator
+from .utils.matching import compare_structures, format_match_result
+from .utils.symmetry import format_unit_cell_result, generate_unit_cells
 
+from .workflow.workflow import TwoDTo3DWorkflow, create_mace_calculator
+
+from pathlib import Path
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the main command-line argument parser."""
@@ -28,7 +27,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     _add_workflow_parser(subparsers)
-    _add_structure_parser(subparsers)
+    _add_utils_parser(subparsers)
+    #_add_relax_parser(subparsers)
 
     return parser
 
@@ -194,24 +194,25 @@ def _add_workflow_parser(
     )
 
 
-def _add_structure_parser(
+def _add_utils_parser(
     subparsers: argparse._SubParsersAction,
 ) -> None:
     """Add the structure analysis subcommands."""
 
-    structure = subparsers.add_parser(
-        "structure",
+    utils = subparsers.add_parser(
+        "utils",
         help="Analyze and compare structures.",
         description="Structure analysis utilities.",
     )
 
-    structure_subparsers = structure.add_subparsers(
-        dest="structure_command",
+    utils_subparsers = utils.add_subparsers(
+        dest="utils_command",
         required=True,
     )
 
-    _add_unit_cell_parser(structure_subparsers)
-    _add_compare_parser(structure_subparsers)
+    _add_unit_cell_parser(utils_subparsers)
+    _add_compare_parser(utils_subparsers)
+    _add_relax_parser(utils_subparsers)
 
 
 def _add_unit_cell_parser(
@@ -301,6 +302,74 @@ def _add_compare_parser(
         help="Lattice-angle tolerance in degrees.",
     )
 
+def _add_relax_parser(
+    subparsers: argparse._SubParsersAction,
+) -> None:
+    """Add the relaxation command."""
+
+    relax = subparsers.add_parser(
+        "relax",
+        help="Relax the atomic positions and/or cell parameters of a structure using ASE optimizers.",
+        description=(
+            "Relax the atomic positions and/or cell"
+            "parameters of a structure using ASE optimizers."
+        ),
+    )
+    
+    relax.add_argument(
+        "input",
+        help="Input structure readable by ASE.",
+        )
+    relax.add_argument(
+        "--optimizer",
+        choices=["BFGS", "LBFGS", "FIRE"],
+        default="LBFGS",
+        help="ASE geometry optimizer.",
+        )
+    relax.add_argument(
+        "--fmax",
+        type=float,
+        default=0.05,
+        help="Force convergence threshold in eV/Angstrom.",
+        )
+    
+    relax.add_argument(
+        "--model",
+        choices=["small", "medium", "large"],
+        default="medium",
+        help="MACE-MP model size.",
+    )
+    relax.add_argument(
+        "--device",
+        choices=["cpu", "cuda"],
+        default=None,
+        help="Compute device. Defaults to CUDA when available.",
+    )
+    relax.add_argument(
+        "--dispersion",
+        action="store_true",
+        help="Include dispersion correction in the MACE calculator.",
+    )
+    
+    relax.add_argument(
+        "--cell",
+        choices=("fixed", "variable"),
+        default="fixed",
+        help="Relax positions only or positions and cell."
+        )
+    
+    relax.add_argument("--output-dir",
+                       help="Output dir path.",
+                       default="relax")
+    relax.add_argument("--trajectory",
+                       help="Optional optimizer trajectory path.")
+    relax.add_argument("--logfile",
+                       help="Optional optimizer log path.")
+    relax.add_argument("--max-steps",
+                       type=int,
+                       default=1000)
+      
+##################################
 
 def _run_workflow(args: argparse.Namespace) -> None:
     """Run the 2D-to-3D workflow."""
@@ -356,8 +425,8 @@ def main() -> None:
         _run_workflow(args)
         return
 
-    if args.command == "structure":
-        if args.structure_command == "unit-cell":
+    if args.command == "utils":
+        if args.utils_command == "unit-cell":
             result = generate_unit_cells(
                 args.input,
                 output_dir=args.output_dir,
@@ -368,7 +437,7 @@ def main() -> None:
             print(format_unit_cell_result(result))
             return
 
-        if args.structure_command == "compare":
+        if args.utils_command == "compare":
             result = compare_structures(
                 args.structure_1,
                 args.structure_2,
@@ -382,9 +451,49 @@ def main() -> None:
                 raise SystemExit(1)
 
             return
+    
+        if args.utils_command == "relax":
+                from .utils.relaxation import relax_structure
+                from ase.io import read, write
+        
+                input_path = args.input
+                #output_path = args.output or f"relaxed_{Path(input_path).stem}.xyz"
+                atoms = read(input_path)
+                
+                calculator = create_mace_calculator(
+                        model=args.model,
+                        device=args.device,
+                        dispersion=args.dispersion,
+                    )
+                
+                print("-" * 50)
+                print(f"=== Structure Relaxation ===")
+                        
+                if args.cell == "fixed":
+                    print("Mode: Atomic positions only")
+                else:
+                    print("Mode: Atomic positions and cell parameters")
+                
+                relaxed_atoms = relax_structure(
+                    atoms,
+                    calculator,
+                    optimizer=args.optimizer,
+                    fmax=args.fmax,
+                    cell=args.cell,
+                    max_steps=args.max_steps,
+                    trajectory=args.trajectory,
+                    logfile=args.logfile,
+                )
+                
+                output_path = Path(args.output_dir)
+                output_path.mkdir(parents=True, exist_ok=True)
+                
+                write(output_path / "relaxed.xyz", relaxed_atoms)
+                
+                print(f"Structure relaxed and saved to {output_path / 'relaxed.xyz'}")
+                return
 
     parser.error("Invalid command.")
-
 
 if __name__ == "__main__":
     main()
