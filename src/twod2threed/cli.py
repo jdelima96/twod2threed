@@ -9,7 +9,11 @@ from .utils.symmetry import format_unit_cell_result, generate_unit_cells
 
 from .workflow.workflow import TwoDTo3DWorkflow, create_mace_calculator
 
+from twod2threed import __version__ 
+
 from pathlib import Path
+import torch
+from datetime import datetime
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the main command-line argument parser."""
@@ -20,6 +24,13 @@ def build_parser() -> argparse.ArgumentParser:
             "and perform structure analysis."
         )
     )
+    
+    parser.add_argument(
+    "-v", "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+        help="show the version of the package and exit."
+    )
 
     subparsers = parser.add_subparsers(
         dest="command",
@@ -28,10 +39,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     _add_workflow_parser(subparsers)
     _add_utils_parser(subparsers)
-    #_add_relax_parser(subparsers)
 
     return parser
-
 
 def _add_workflow_parser(
     subparsers: argparse._SubParsersAction,
@@ -83,15 +92,15 @@ def _add_workflow_parser(
         help="Center the stacked structure in the cell.",
     )
     workflow.add_argument(
-        "--lateral-strain",
+        "--biaxial-strain",
         type=float,
         default=0.99,
         help="Scaling factor applied to the first two lattice vectors.",
     )
     workflow.add_argument(
-        "--z-compression",
+        "--compression-rate",
         type=float,
-        default=0.1,
+        default=0.10,
         help=(
             "Reduction in the z-cell length per compression step "
             "in Angstrom."
@@ -115,7 +124,7 @@ def _add_workflow_parser(
     workflow.add_argument(
         "--bond-tolerance",
         type=float,
-        default=1.10,
+        default=1.00,
         help=(
             "Multiplier applied to ASE covalent radii when detecting bonds."
         ),
@@ -132,7 +141,7 @@ def _add_workflow_parser(
     workflow.add_argument(
         "--bond-persistence",
         type=int,
-        default=2,
+        default=5,
         help=(
             "Consecutive compression steps required to confirm "
             "new bonds in auto mode."
@@ -156,7 +165,7 @@ def _add_workflow_parser(
     workflow.add_argument(
         "--fmax",
         type=float,
-        default=0.05,
+        default=0.005,
         help="Force convergence threshold in eV/Angstrom.",
     )
     workflow.add_argument(
@@ -179,8 +188,14 @@ def _add_workflow_parser(
     workflow.add_argument(
         "--device",
         choices=["cpu", "cuda"],
-        default=None,
+        default="cuda" if torch.cuda.is_available() else "cpu",
         help="Compute device. Defaults to CUDA when available.",
+    )
+    workflow.add_argument(
+        "--default-dtype",
+        choices=["float32", "float64"],
+        default="float64",
+        help="Default floating-point precision for MACE calculations.",
     )
     workflow.add_argument(
         "--dispersion",
@@ -309,7 +324,7 @@ def _add_relax_parser(
 
     relax = subparsers.add_parser(
         "relax",
-        help="Relax the atomic positions and/or cell parameters of a structure using ASE optimizers.",
+        help="Relax the atomic positions and/or cell parameters of a structure.",
         description=(
             "Relax the atomic positions and/or cell"
             "parameters of a structure using ASE optimizers."
@@ -342,8 +357,14 @@ def _add_relax_parser(
     relax.add_argument(
         "--device",
         choices=["cpu", "cuda"],
-        default=None,
+        default="cuda" if torch.cuda.is_available() else "cpu",
         help="Compute device. Defaults to CUDA when available.",
+    )
+    relax.add_argument(
+        "--default-dtype",
+        choices=["float32", "float64"],
+        default="float64",
+        help="Default floating-point precision for MACE calculations.",
     )
     relax.add_argument(
         "--dispersion",
@@ -360,7 +381,7 @@ def _add_relax_parser(
     
     relax.add_argument("--output-dir",
                        help="Output dir path.",
-                       default="relax")
+                       default="relaxation")
     relax.add_argument("--trajectory",
                        help="Optional optimizer trajectory path.")
     relax.add_argument("--logfile",
@@ -377,6 +398,7 @@ def _run_workflow(args: argparse.Namespace) -> None:
     calculator = create_mace_calculator(
         model=args.model,
         device=args.device,
+        default_dtype=args.default_dtype,
         dispersion=args.dispersion,
     )
 
@@ -387,8 +409,8 @@ def _run_workflow(args: argparse.Namespace) -> None:
         layer_separation=args.separation,
         stacking_axis=args.axis,
         center_stack=args.center_stack,
-        lateral_strain=args.lateral_strain,
-        z_compression=args.z_compression,
+        biaxial_strain=args.biaxial_strain,
+        compression_rate=args.compression_rate,
         compression_steps=args.steps,
         compression_mode=args.compression_mode,
         bond_tolerance=args.bond_tolerance,
@@ -417,11 +439,24 @@ def _parse_frame(value: str) -> int | str:
 
 def main() -> None:
     """Run the command-line interface."""
+    
+    print("========================================")
+    print("         2DTo3D package")
+    print("========================================")
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"\nSection initialized at: {timestamp}\n")
 
     parser = build_parser()
     args = parser.parse_args()
 
     if args.command == "workflow":
+        if args.device == "cpu":
+            print(
+                "\nWARNING: Running on CPU. Due to differences in floating-point operations "
+                "and linearity between hardware architectures, CPU results may "
+                "deviate slightly from CUDA-generated structural relaxations. "
+                "CUDA is highly recommended for production runs.\n"
+            )
         _run_workflow(args)
         return
 
@@ -453,45 +488,54 @@ def main() -> None:
             return
     
         if args.utils_command == "relax":
-                from .utils.relaxation import relax_structure
-                from ase.io import read, write
-        
-                input_path = args.input
-                #output_path = args.output or f"relaxed_{Path(input_path).stem}.xyz"
-                atoms = read(input_path)
-                
-                calculator = create_mace_calculator(
-                        model=args.model,
-                        device=args.device,
-                        dispersion=args.dispersion,
-                    )
-                
-                print("-" * 50)
-                print(f"=== Structure Relaxation ===")
-                        
-                if args.cell == "fixed":
-                    print("Mode: Atomic positions only")
-                else:
-                    print("Mode: Atomic positions and cell parameters")
-                
-                relaxed_atoms = relax_structure(
-                    atoms,
-                    calculator,
-                    optimizer=args.optimizer,
-                    fmax=args.fmax,
-                    cell=args.cell,
-                    max_steps=args.max_steps,
-                    trajectory=args.trajectory,
-                    logfile=args.logfile,
+            if args.device == "cpu":
+                print(
+                    "\nWARNING: Running on CPU. Due to differences in floating-point operations "
+                    "and linearity between hardware architectures, CPU results may "
+                    "deviate slightly from CUDA-generated structural relaxations. "
+                    "CUDA is highly recommended for production runs.\n"
                 )
                 
-                output_path = Path(args.output_dir)
-                output_path.mkdir(parents=True, exist_ok=True)
-                
-                write(output_path / "relaxed.xyz", relaxed_atoms)
-                
-                print(f"Structure relaxed and saved to {output_path / 'relaxed.xyz'}")
-                return
+            from .utils.relaxation import relax_structure
+            from ase.io import read, write
+    
+            input_path = args.input
+            #output_path = args.output or f"relaxed_{Path(input_path).stem}.xyz"
+            atoms = read(input_path)
+            
+            calculator = create_mace_calculator(
+                    model=args.model,
+                    device=args.device,
+                    default_dtype=args.default_dtype,
+                    dispersion=args.dispersion,
+                )
+            
+            print("-" * 50)
+            print(f"=== Structure Relaxation ===")
+                    
+            if args.cell == "fixed":
+                print("Mode: Atomic positions only")
+            else:
+                print("Mode: Atomic positions and cell parameters")
+            
+            relaxed_atoms = relax_structure(
+                atoms,
+                calculator,
+                optimizer=args.optimizer,
+                fmax=args.fmax,
+                cell=args.cell,
+                max_steps=args.max_steps,
+                trajectory=args.trajectory,
+                logfile=args.logfile,
+            )
+            
+            output_path = Path(args.output_dir)
+            output_path.mkdir(parents=True, exist_ok=True)
+            
+            write(output_path / "relaxed.xyz", relaxed_atoms)
+            
+            print(f"Structure relaxed and saved to {output_path / 'relaxed.xyz'}")
+            return
 
     parser.error("Invalid command.")
 

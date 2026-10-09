@@ -53,8 +53,8 @@ class TwoDTo3DWorkflow:
         layer_separation: float = 3.0,
         stacking_axis: str = "c",
         center_stack: bool = False,
-        lateral_strain: float = 1.0,
-        z_compression: float = 0.1,
+        biaxial_strain: float = 1.0,
+        compression_rate: float = 0.1,
         compression_steps: int = 30,
         compression_mode: str = "fixed",
         bond_tolerance: float = 1.10,
@@ -77,8 +77,8 @@ class TwoDTo3DWorkflow:
             raise ValueError("num_layers must be at least 1.")
         if layer_separation < 0:
             raise ValueError("layer_separation must be non-negative.")
-        if z_compression <= 0:
-            raise ValueError("z_compression must be positive.")
+        if compression_rate <= 0:
+            raise ValueError("compression_rate must be positive.")
         if compression_steps < 0:
             raise ValueError("compression_steps must be non-negative.")
         if compression_mode not in {"fixed", "auto"}:
@@ -93,10 +93,10 @@ class TwoDTo3DWorkflow:
             raise ValueError("max_z_compression must be positive when provided.")
         if (
             max_z_compression is not None
-            and max_z_compression < z_compression
+            and max_z_compression < compression_rate
         ):
             raise ValueError(
-                "max_z_compression must be at least one z_compression step."
+                "max_z_compression must be at least one compression_rate step."
             )
         if fmax <= 0:
             raise ValueError("fmax must be positive.")
@@ -111,8 +111,8 @@ class TwoDTo3DWorkflow:
         self.stacking_axis = stacking_axis
         self.center_stack = center_stack
 
-        self.lateral_strain = lateral_strain
-        self.z_compression = z_compression
+        self.biaxial_strain= biaxial_strain
+        self.compression_rate = compression_rate
         self.compression_steps = compression_steps
         self.compression_mode = compression_mode
         self.bond_tolerance = bond_tolerance
@@ -168,7 +168,8 @@ class TwoDTo3DWorkflow:
     def relax_initial_structure(self) -> None:
         """Relax the isolated input 2D structure before stacking."""
         print("\n--- Initial 2D Relaxation ---")
-        self._relax(trajectory=self.output_dir / "initial_relaxation.traj")
+        #self._relax(trajectory=self.output_dir / "initial_relaxation.traj")
+        self._relax() 
         self._save("relaxed_2d.xyz")
 
     def stack(self) -> None:
@@ -207,19 +208,20 @@ class TwoDTo3DWorkflow:
     def relax_stacked_structure(self) -> None:
         """Relax the stacked structure at fixed cell."""
         print("\n--- Relaxation of Stacked Structure ---")
-        self._relax(trajectory=self.output_dir / "stacked_relaxation.traj")
+        #self._relax(trajectory=self.output_dir / "stacked_relaxation.traj")
+        self._relax() 
         self._save("relaxed_stacked.xyz")
 
     def apply_lateral_strain(self) -> None:
         """Scale the first two lattice vectors by the requested factor."""
         print(
             f"\n--- Applying In-Plane Strain "
-            f"(XY scaling factor: {self.lateral_strain:.6f}) ---"
+            f"(XY scaling factor: {self.biaxial_strain:.3f}) ---"
         )
 
         cell = self.atoms.get_cell().copy()
-        cell[0] *= self.lateral_strain
-        cell[1] *= self.lateral_strain
+        cell[0] *= self.biaxial_strain
+        cell[1] *= self.biaxial_strain
 
         self.atoms.set_cell(cell, scale_atoms=True)
         self._save("strained.xyz")
@@ -227,7 +229,8 @@ class TwoDTo3DWorkflow:
     def relax_under_lateral_strain(self) -> None:
         """Relax atomic positions while keeping the strained cell fixed."""
         print("\n--- Relaxation Under In-Plane Strain ---")
-        self._relax(trajectory=self.output_dir / "strained_relaxation.traj")
+        #self._relax(trajectory=self.output_dir / "strained_relaxation.traj")
+        self._relax() 
         self._save("relaxed_strained.xyz")
 
     def _covalent_bonds(self, atoms: Optional[Atoms] = None) -> set[tuple[int, int]]:
@@ -280,7 +283,7 @@ class TwoDTo3DWorkflow:
         if self.compression_mode == "fixed":
             description = (
                 f"fixed-step mode: {self.compression_steps} steps of "
-                f"-{self.z_compression:.4f} Å"
+                f"-{self.compression_rate:.4f} Å"
             )
         else:
             description = (
@@ -305,7 +308,7 @@ class TwoDTo3DWorkflow:
                 max_steps = self.compression_steps
             else:
                 max_steps = int(
-                    np.floor(self.max_z_compression / self.z_compression)
+                    np.floor(self.max_z_compression / self.compression_rate)
                 )
 
         stop_reason = "maximum number of compression steps reached"
@@ -313,7 +316,7 @@ class TwoDTo3DWorkflow:
         for step in range(1, max_steps + 1):
             cell = self.atoms.get_cell().copy()
             cell[2] = cell[2] - (
-                self.z_compression * cell[2] / np.linalg.norm(cell[2])
+                self.compression_rate * cell[2] / np.linalg.norm(cell[2])
             )
             self.atoms.set_cell(cell, scale_atoms=False)
 
@@ -341,8 +344,8 @@ class TwoDTo3DWorkflow:
 
             print(
                 f"Step {step}/{max_steps} | "
-                f"Z length: {z_length:.4f} Å | "
-                f"Compression: {compressed_amount:.4f} Å | "
+                f"Z length: {z_length:.3f} Å | "
+                f"Compression: {compressed_amount:.3f} Å | "
                 f"Pressure: {pressure_gpa:.3f} GPa"
                 f"{(' | ' + bond_status) if bond_status else ''}"
             )
@@ -361,7 +364,7 @@ class TwoDTo3DWorkflow:
             if self.compression_mode == "auto" and self.max_z_compression is not None:
                 stop_reason = (
                     f"maximum allowed z compression reached "
-                    f"({self.max_z_compression:.4f} Å)"
+                    f"({self.max_z_compression:.3f} Å)"
                 )
 
         print(f"Compression stopped: {stop_reason}.")
@@ -373,15 +376,15 @@ class TwoDTo3DWorkflow:
 
         self._relax(
             variable_cell=True,
-            trajectory=self.output_dir / "final_relaxation.traj",
+            #trajectory=self.output_dir / "final_relaxation.traj",
         )
         self._save("final_3d.xyz")
 
-        np.savetxt(
-            self.output_dir / "final_cell.dat",
-            self.atoms.get_cell(),
-            fmt="%.10f",
-        )
+        # np.savetxt(
+        #     self.output_dir / "final_cell.dat",
+        #     self.atoms.get_cell(),
+        #     fmt="%.10f",
+        # )
 
     def _save(self, filename: str) -> None:
         """Save the current structure in the workflow output directory."""
@@ -392,10 +395,6 @@ class TwoDTo3DWorkflow:
         """Run the complete 2D-to-3D workflow."""
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
-        print("========================================")
-        print("         2DTo3D Workflow")
-        print("========================================")
-
         if self.relax_initial:
             self.relax_initial_structure()
         else:
@@ -404,7 +403,7 @@ class TwoDTo3DWorkflow:
         self.stack()
         self.relax_stacked_structure()
 
-        if not np.isclose(self.lateral_strain, 1.0):
+        if not np.isclose(self.biaxial_strain, 1.0):
             self.apply_lateral_strain()
             self.relax_under_lateral_strain()
         else:
@@ -413,7 +412,7 @@ class TwoDTo3DWorkflow:
         self.compress_z()
         self.final_relaxation()
 
-        print("\n[SUCCESS] 2D-to-3D workflow completed.")
+        print("\n2D-to-3D workflow completed.")
         print(f"Final structure: {self.output_dir / 'final_3d.xyz'}")
 
         return self.atoms
@@ -423,6 +422,7 @@ def create_mace_calculator(
     model: str = "medium",
     device: Optional[str] = None,
     dispersion: bool = False,
+    default_dtype: str = "float64"
 ):
     """Create the MACE-MP calculator used by the workflow."""
     try:
@@ -444,6 +444,6 @@ def create_mace_calculator(
     return mace_mp(
         model=model,
         device=device,
-        default_dtype="float64",
+        default_dtype=default_dtype,
         dispersion=dispersion,
     )
