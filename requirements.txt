@@ -1,0 +1,6 @@
+ase==3.29.0
+mace_torch==0.3.16
+numpy==2.5.3
+pymatgen==2025.10.7
+pymatgen_io_validation==0.1.2
+torch==2.10.0+cpu
