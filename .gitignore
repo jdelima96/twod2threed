@@ -22,3 +22,5 @@ outputs/
 *.log
 *.out
 *.err
+
+examples/
