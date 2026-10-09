@@ -1,5 +1,8 @@
 # 2DTo3D
 
+<!-- Dark mode logo -->
+<img src="logo.png" alt="Dark Logo" width="250">
+
 A simple Python workflow for transforming layered 2D structures into
 covalently bonded 3D structures using ASE and machine-learning interatomic
 potentials such as MACE.
