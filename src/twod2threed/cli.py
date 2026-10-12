@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
+from pathlib import Path
+
+import torch
+
+from twod2threed import __version__
 
 from .utils.matching import compare_structures, format_match_result
 from .utils.symmetry import format_unit_cell_result, generate_unit_cells
-
 from .workflow.workflow import TwoDTo3DWorkflow, create_mace_calculator
 
-from twod2threed import __version__ 
-
-from pathlib import Path
-import torch
-from datetime import datetime
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the main command-line argument parser."""
@@ -496,8 +496,9 @@ def main() -> None:
                     "CUDA is highly recommended for production runs.\n"
                 )
                 
-            from .utils.relaxation import relax_structure
             from ase.io import read, write
+
+            from .utils.relaxation import relax_structure
     
             input_path = args.input
             #output_path = args.output or f"relaxed_{Path(input_path).stem}.xyz"
@@ -511,7 +512,7 @@ def main() -> None:
                 )
             
             print("-" * 50)
-            print(f"=== Structure Relaxation ===")
+            print("=== Structure Relaxation ===")
                     
             if args.cell == "fixed":
                 print("Mode: Atomic positions only")

@@ -8,6 +8,8 @@ from pathlib import Path
 from pymatgen.analysis.structure_matcher import StructureMatcher
 from pymatgen.core import Structure
 
+from .conversion import load_pymatgen_structure
+
 
 @dataclass(frozen=True)
 class StructureMatchResult:
@@ -25,6 +27,34 @@ class StructureMatchResult:
     angle_tol: float
 
 
+# def _load_structure(path: Path) -> Structure:
+#     """Load CIF directly or use the conversion helper for other formats."""
+#     if not path.is_file():
+#         raise FileNotFoundError(f"Structure file not found: {path}")
+
+#     if path.suffix.lower() == ".cif":
+#         return Structure.from_file(str(path))
+
+#     structure = load_pymatgen_structure(path)
+#     if not isinstance(structure, Structure):
+#         raise TypeError(
+#             "load_pymatgen_structure() must return a pymatgen Structure; "
+#             f"received {type(structure).__name__} for {path}."
+#         )
+#     return structure
+
+
+def _load_structure(path: Path) -> Structure:
+    """Load CIF directly or convert other formats before loading."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Structure file not found: {path}")
+
+    if path.suffix.lower() == ".cif":
+        return Structure.from_file(str(path))
+
+    structure, cif_path = load_pymatgen_structure(path)
+    return structure
+
 def compare_structures(
     structure_1: str | Path,
     structure_2: str | Path,
@@ -33,62 +63,28 @@ def compare_structures(
     stol: float = 0.3,
     angle_tol: float = 5.0,
 ) -> StructureMatchResult:
-    """Compare two CIF structures for structural equivalence.
+    """Compare two structures for structural equivalence.
 
-    The comparison is performed using Pymatgen's StructureMatcher,
-    allowing differences in unit-cell representation, atom ordering,
-    origin choice, and compatible supercell representations.
-
-    Parameters
-    ----------
-    structure_1
-        Path to the first CIF structure.
-    structure_2
-        Path to the second CIF structure.
-    ltol
-        Relative lattice-length tolerance.
-    stol
-        Site tolerance in Angstrom.
-    angle_tol
-        Lattice-angle tolerance in degrees.
-
-    Returns
-    -------
-    StructureMatchResult
-        Result containing the structural metadata and match status.
-
-    Raises
-    ------
-    FileNotFoundError
-        If either structure file does not exist.
-    ValueError
-        If either input is not a CIF file.
+    CIF files are loaded directly. Other supported formats are converted/
+    loaded using ``load_pymatgen_structure`` before comparison.
     """
-    structure_1 = Path(structure_1)
-    structure_2 = Path(structure_2)
+    path_1 = Path(structure_1)
+    path_2 = Path(structure_2)
 
-    _validate_cif(structure_1, "Structure 1")
-    _validate_cif(structure_2, "Structure 2")
+    first = _load_structure(path_1)
+    second = _load_structure(path_2)
 
-    first = Structure.from_file(structure_1)
-    second = Structure.from_file(structure_2)
-
-    matcher = StructureMatcher(
-        ltol=ltol,
-        stol=stol,
-        angle_tol=angle_tol,
-    )
-
-    match = matcher.fit(first, second)
+    matcher = StructureMatcher(ltol=ltol, stol=stol, angle_tol=angle_tol)
+    match = bool(matcher.fit(first, second))
 
     return StructureMatchResult(
-        structure_1=structure_1,
-        structure_2=structure_2,
+        structure_1=path_1,
+        structure_2=path_2,
         formula_1=first.composition.reduced_formula,
         formula_2=second.composition.reduced_formula,
         atoms_1=len(first),
         atoms_2=len(second),
-        match=bool(match),
+        match=match,
         ltol=ltol,
         stol=stol,
         angle_tol=angle_tol,
@@ -97,9 +93,7 @@ def compare_structures(
 
 def format_match_result(result: StructureMatchResult) -> str:
     """Format a structure comparison result for terminal output."""
-
     status = "True" if result.match else "False"
-
     return (
         "Structure comparison\n"
         "--------------------\n"
@@ -118,17 +112,3 @@ def format_match_result(result: StructureMatchResult) -> str:
         "\n"
         f"Match: {status}"
     )
-
-
-def _validate_cif(path: Path, label: str) -> None:
-    """Validate a CIF input path."""
-
-    if not path.is_file():
-        raise FileNotFoundError(
-            f"{label} file not found: {path}"
-        )
-
-    if path.suffix.lower() != ".cif":
-        raise ValueError(
-            f"{label} must be a CIF file: {path}"
-        )
