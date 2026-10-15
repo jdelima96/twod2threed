@@ -1,8 +1,0 @@
-/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/e3nn/o3/_wigner.py:10: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
-  _Jd, _W3j_flat, _W3j_indices = torch.load(os.path.join(os.path.dirname(__file__), 'constants.pt'))
-/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/mace/calculators/mace.py:226: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
-  torch.load(f=model_path, map_location=device)
-/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/ase/io/formats.py:643: FutureWarning: FHI-aims IO is moving to the ase-io-aims plugin. To test, install the plugin (`pip install ase-io-aims`) and use `read(..., format=aims-plugin)`. This functionality will be removed at a later date and `format=aims` will be used for new functionality.
-  yield read(filename, **kwargs)
-/home/users/jdelima/softwares/miniconda3/lib/python3.12/site-packages/torch_dftd/torch_dftd3_calculator.py:98: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at /pytorch/torch/csrc/utils/tensor_new.cpp:253.)
-  cell: Optional[Tensor] = torch.tensor(

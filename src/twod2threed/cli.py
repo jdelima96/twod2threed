@@ -440,12 +440,25 @@ def _parse_frame(value: str) -> int | str:
 def main() -> None:
     """Run the command-line interface."""
     
-    print("========================================")
-    print("         2DTo3D package")
-    print("========================================")
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    print(f"\nSection initialized at: {timestamp}\n")
+    # print("========================================")
+    # print("         2DTo3D package")
+    # print("========================================")
+    # timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    # print(f"\nSection initialized at: {timestamp}\n")
+    
+    LOGO = r"""
+  ____     _ _____    _____     _ 
+ |___ \ __| |_   _|__|___ /  __| |
+   __) / _` | | |/ _ \ |_ \ / _` |
+  / __/ (_| | | | (_) |__) | (_| |
+ |_____\__,_| |_|\___/____/ \__,_|                                
+    """
 
+    print("========================================")  
+    print(LOGO.strip("\n"))
+    print("========================================")
+    print(f"\n2DTo3D version: {__version__}\n")
+   
     parser = build_parser()
     args = parser.parse_args()
 
