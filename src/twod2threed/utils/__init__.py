@@ -1,5 +1,5 @@
-"""Utilities for conversion, matching, relaxation, and symmetry."""
+"""Utilities for conversion, matching, relaxation, stacking, and symmetry."""
 
-from . import conversion, matching, relaxation, symmetry
+from . import conversion, matching, relaxation, stacking, symmetry
 
-__all__ = ["conversion", "matching", "relaxation", "symmetry"]
+__all__ = ["conversion", "matching", "relaxation", "stacking", "symmetry"]

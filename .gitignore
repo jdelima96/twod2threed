@@ -24,3 +24,4 @@ outputs/
 *.err
 
 examples/
+examples_old/

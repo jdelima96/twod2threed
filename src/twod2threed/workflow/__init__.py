@@ -1,6 +1,5 @@
-"""2DTo3D: a simple workflow for 2D-to-3D structural transformation."""
+"""Compression workflow for layered (stacked) structures."""
 
-from .stacking import stack_layers
-from .workflow import TwoDTo3DWorkflow
+from .workflow import TwoDTo3DWorkflow, create_mace_calculator
 
-__all__ = ["TwoDTo3DWorkflow", "stack_layers", "__version__"]
+__all__ = ["TwoDTo3DWorkflow", "create_mace_calculator"]

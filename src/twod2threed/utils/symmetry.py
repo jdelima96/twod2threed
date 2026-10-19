@@ -128,16 +128,16 @@ def format_unit_cell_result(result: UnitCellResult) -> str:
         "--------------\n"
         f"File:                  {result.primitive_path}\n"
         f"Atoms:                 {result.primitive_atoms}\n"
-        f"Lattice parameters:    {_format_values(result.primitive_lattice)} Å\n"
-        f"Angles:                {_format_values(result.primitive_angles)}°\n"
+        f"Lattice parameters:    {_format_values(result.primitive_lattice)} (Å)\n"
+        f"Angles:                {_format_values(result.primitive_angles)} (°)\n"
         "\n"
         "Conventional cell\n"
         "-----------------\n"
         f"File:                  {result.conventional_path}\n"
         f"Atoms:                 {result.conventional_atoms}\n"
         f"Lattice parameters:    "
-        f"{_format_values(result.conventional_lattice)} Å\n"
-        f"Angles:                {_format_values(result.conventional_angles)}°"
+        f"{_format_values(result.conventional_lattice)} (Å)\n"
+        f"Angles:                {_format_values(result.conventional_angles)} (°)"
     )
 
 
@@ -162,4 +162,4 @@ def _format_values(
 ) -> str:
     """Format three numerical values for terminal output."""
 
-    return ", ".join(f"{value:.6f}" for value in values)
+    return ", ".join(f"{value:.2f}" for value in values)

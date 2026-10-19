@@ -3,20 +3,17 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import torch
 from ase import Atoms
-#from ase.constraints import ExpCellFilter
-from ase.filters import ExpCellFilter
 from ase.data import covalent_radii
+from ase.filters import ExpCellFilter
 from ase.io import read, write
 from ase.neighborlist import neighbor_list
 from ase.optimize import BFGS, FIRE, LBFGS
 
-from .stacking import stack_layers
-
+from ..utils.relaxation import relax_structure
 
 OPTIMIZERS = {
     "BFGS": BFGS,
@@ -24,24 +21,28 @@ OPTIMIZERS = {
     "FIRE": FIRE,
 }
 
+RELAX_MODES = ("none", "positions", "cell")
+
 
 class TwoDTo3DWorkflow:
     """
     Transform a 2D structure into a covalently bonded 3D structure.
 
+    The input is an already stacked (layered) structure, built with
+    ``twod2threed utils stack`` or by any other means.
+
     The workflow is:
 
-    1. Read the 2D structure.
-    2. Optionally relax the isolated 2D structure.
-    3. Stack the requested number of layers.
-    4. Relax the stacked structure.
-    5. Apply in-plane strain.
-    6. Relax under the imposed in-plane strain.
-    7. Compress the structure progressively along z, relaxing at each step.
+    1. Read the layered structure.
+    2. Optionally relax it (``relax_mode``): atomic positions only,
+       positions plus lattice vectors, or skip the relaxation.
+    3. Apply in-plane strain.
+    4. Relax under the imposed in-plane strain.
+    5. Compress the structure progressively along z, relaxing at each step.
        Compression can stop after a fixed number of steps or automatically
        when new interlayer covalent bonds are detected.
-    8. Perform a final variable-cell relaxation of positions and cell.
-    9. Save the final structure and intermediate trajectory.
+    6. Perform a final variable-cell relaxation of positions and cell.
+    7. Save the final structure and intermediate trajectory.
     """
 
     def __init__(
@@ -49,10 +50,7 @@ class TwoDTo3DWorkflow:
         atoms: Atoms,
         calculator,
         *,
-        num_layers: int = 2,
-        layer_separation: float = 3.0,
-        stacking_axis: str = "c",
-        center_stack: bool = False,
+        relax_mode: str = "positions",
         biaxial_strain: float = 1.0,
         compression_rate: float = 0.1,
         compression_steps: int = 30,
@@ -60,11 +58,10 @@ class TwoDTo3DWorkflow:
         bond_tolerance: float = 1.10,
         z_bond_cosine: float = 0.50,
         bond_persistence: int = 2,
-        max_z_compression: Optional[float] = None,
+        max_z_compression: float | None = None,
         optimizer: str = "LBFGS",
         fmax: float = 0.05,
         max_steps: int = 1000,
-        relax_initial: bool = True,
         output_dir: str | Path = "results",
         save_intermediate: bool = True,
     ):
@@ -73,10 +70,17 @@ class TwoDTo3DWorkflow:
                 f"Unknown optimizer '{optimizer}'. "
                 f"Choose from: {', '.join(OPTIMIZERS)}."
             )
-        if num_layers < 1:
-            raise ValueError("num_layers must be at least 1.")
-        if layer_separation < 0:
-            raise ValueError("layer_separation must be non-negative.")
+        if relax_mode not in RELAX_MODES:
+            raise ValueError(
+                f"Unknown relax_mode '{relax_mode}'. "
+                f"Choose from: {', '.join(RELAX_MODES)}."
+            )
+        if len(atoms) == 0:
+            raise ValueError("The input structure must contain at least one atom.")
+        if abs(atoms.cell.volume) < 1e-8:
+            raise ValueError(
+                "The input structure must have a valid, non-zero cell volume."
+            )
         if compression_rate <= 0:
             raise ValueError("compression_rate must be positive.")
         if compression_steps < 0:
@@ -106,12 +110,9 @@ class TwoDTo3DWorkflow:
         self.atoms = atoms.copy()
         self.calculator = calculator
 
-        self.num_layers = num_layers
-        self.layer_separation = layer_separation
-        self.stacking_axis = stacking_axis
-        self.center_stack = center_stack
+        self.relax_mode = relax_mode
 
-        self.biaxial_strain= biaxial_strain
+        self.biaxial_strain = biaxial_strain
         self.compression_rate = compression_rate
         self.compression_steps = compression_steps
         self.compression_mode = compression_mode
@@ -125,26 +126,39 @@ class TwoDTo3DWorkflow:
         self.fmax = fmax
         self.max_steps = max_steps
 
-        self.relax_initial = relax_initial
-
         self.output_dir = Path(output_dir)
         self.save_intermediate = save_intermediate
         self.history_file = self.output_dir / "trajectory.xyz"
 
+        # Remove per-atom calculated properties inherited from the input file.
+        for key in ("forces", "momenta", "velocities"):
+            if key in self.atoms.arrays:
+                del self.atoms.arrays[key]
+
         self.atoms.calc = self.calculator
 
     @classmethod
-    def from_file(cls, input_file: str | Path, calculator, **kwargs):
-        """Create a workflow directly from an ASE-readable structure file."""
-        atoms = read(input_file)
+    def from_file(
+        cls,
+        input_file: str | Path,
+        calculator,
+        frame: int | str = -1,
+        **kwargs,
+    ):
+        """Create a workflow directly from an ASE-readable structure file.
+
+        ``frame`` selects the frame of multi-structure files; the default
+        (the last frame) matches the ASE default.
+        """
+        atoms = read(input_file, index=frame)
         return cls(atoms, calculator, **kwargs)
 
     def _relax(
         self,
-        atoms: Optional[Atoms] = None,
+        atoms: Atoms | None = None,
         *,
         variable_cell: bool = False,
-        trajectory: Optional[str | Path] = None,
+        trajectory: str | Path | None = None,
     ) -> Atoms:
         """Relax atomic positions, optionally allowing the cell to change."""
         target = self.atoms if atoms is None else atoms
@@ -165,52 +179,37 @@ class TwoDTo3DWorkflow:
         optimizer.run(fmax=self.fmax, steps=self.max_steps)
         return target
 
-    def relax_initial_structure(self) -> None:
-        """Relax the isolated input 2D structure before stacking."""
-        print("\n--- Initial 2D Relaxation ---")
-        #self._relax(trajectory=self.output_dir / "initial_relaxation.traj")
-        self._relax() 
-        self._save("relaxed_2d.xyz")
+    def relax_input_structure(self) -> None:
+        """Optionally relax the input structure before the workflow starts.
 
-    def stack(self) -> None:
-        """Stack the relaxed 2D structure."""
-        print(
-            f"\n--- Stacking {self.num_layers} layers "
-            f"with {self.layer_separation:.3f} Å separation ---"
-        )
+        ``relax_mode`` selects what is relaxed:
 
-        self.atoms = stack_layers(
+        - ``"none"``: skip the relaxation.
+        - ``"positions"``: relax atomic positions at fixed cell.
+        - ``"cell"``: relax atomic positions and all lattice-vector
+          degrees of freedom.
+        """
+        if self.relax_mode == "none":
+            print("\n--- Skipping Initial Relaxation of the Input Structure ---")
+            return
+
+        if self.relax_mode == "positions":
+            print("\n--- Initial Relaxation (atomic positions only) ---")
+            cell = "fixed"
+        else:
+            print("\n--- Initial Relaxation (atomic positions and lattice vectors) ---")
+            cell = "variable"
+
+        self.atoms = relax_structure(
             self.atoms,
-            num_layers=self.num_layers,
-            separation=self.layer_separation,
-            axis=self.stacking_axis,
-            center=self.center_stack,
+            self.calculator,
+            optimizer=self.optimizer_name,
+            fmax=self.fmax,
+            cell=cell,
+            max_steps=self.max_steps,
+            logfile="-",
         )
-        
-        # Remove all per-atom calculated properties inherited from
-        # the pre-stacking structure.
-        computed_arrays = {
-            "forces",
-            "momenta",
-            "velocities",
-        }
-
-        for key in list(self.atoms.arrays):
-            if key in computed_arrays:
-                del self.atoms.arrays[key]
-
-        # The structure has changed, so any previous calculator state
-        # is no longer valid.
-        self.atoms.calc = None
-
-        self._save("stacked.xyz")
-
-    def relax_stacked_structure(self) -> None:
-        """Relax the stacked structure at fixed cell."""
-        print("\n--- Relaxation of Stacked Structure ---")
-        #self._relax(trajectory=self.output_dir / "stacked_relaxation.traj")
-        self._relax() 
-        self._save("relaxed_stacked.xyz")
+        self._save("relaxed_input.xyz")
 
     def apply_lateral_strain(self) -> None:
         """Scale the first two lattice vectors by the requested factor."""
@@ -233,7 +232,7 @@ class TwoDTo3DWorkflow:
         self._relax() 
         self._save("relaxed_strained.xyz")
 
-    def _covalent_bonds(self, atoms: Optional[Atoms] = None) -> set[tuple[int, int]]:
+    def _covalent_bonds(self, atoms: Atoms | None = None) -> set[tuple[int, int]]:
         """Return covalent bonds that have a significant component along z."""
         target = self.atoms if atoms is None else atoms
         numbers = target.get_atomic_numbers()
@@ -392,16 +391,10 @@ class TwoDTo3DWorkflow:
         write(self.output_dir / filename, self.atoms)
 
     def run(self) -> Atoms:
-        """Run the complete 2D-to-3D workflow."""
+        """Run the complete 2D-to-3D workflow on the input layered structure."""
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
-        if self.relax_initial:
-            self.relax_initial_structure()
-        else:
-            print("\n--- Skipping Initial 2D Relaxation ---")
-
-        self.stack()
-        self.relax_stacked_structure()
+        self.relax_input_structure()
 
         if not np.isclose(self.biaxial_strain, 1.0):
             self.apply_lateral_strain()
@@ -412,7 +405,7 @@ class TwoDTo3DWorkflow:
         self.compress_z()
         self.final_relaxation()
 
-        print("\n2D-to-3D workflow completed.")
+        print("\nWorkflow completed.")
         print(f"Final structure: {self.output_dir / 'final_3d.xyz'}")
 
         return self.atoms
@@ -420,7 +413,7 @@ class TwoDTo3DWorkflow:
 
 def create_mace_calculator(
     model: str = "medium",
-    device: Optional[str] = None,
+    device: str | None = None,
     dispersion: bool = False,
     default_dtype: str = "float64"
 ):
