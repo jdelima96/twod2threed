@@ -10,20 +10,20 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
-    {name = "2DTo3D contributors"}
+    {name = "Jhionathan de Lima"}
 ]
 dependencies = [
     "ase>=3.29.0",
-    "mp_api>=0.47.0",
+    "mace-torch>=0.3.16",
     "numpy>=2.5.3",
+    "pymatgen>=2025.10.7",
     "torch>=2.10.0",
     "torch-dftd>=0.5.3",
-    "pymatgen>=2025.10.7",
 ]
 
 [project.optional-dependencies]
-mace = [
-    "mace-torch>=0.3.16",
+mp = [
+    "mp_api>=0.47.0",
 ]
 dev = [
     "pytest>=7",

@@ -11,7 +11,7 @@ The package has two parts:
   stacking direction until the layers bond.
 
 ```
-twod2threed utils {stack,unit-cell,compare,relax}
+twod2threed utils {cells,compare,relax,stack}
 twod2threed workflow
 ```
 
@@ -20,9 +20,8 @@ twod2threed workflow
 From the repository root:
 
 ```bash
-pip install .            # core dependencies
-pip install ".[mace]"    # plus MACE, required for `relax` and `workflow`
-pip install mp-api       # optional, required to compare with the Materials Project
+pip install .            # core dependencies, plus MACE, required for `relax` and `workflow`
+pip install ".[mp]"       # optional, required to compare with the Materials Project
 ```
 
 Main dependencies: `numpy`, `ase`, `pymatgen`, `torch` and `mace-torch`. A recent ASE is required
@@ -47,7 +46,7 @@ The input of `workflow` can be any structure readable by ASE; it does not have t
 | Command | Purpose |
 |---|---|
 | `utils stack` | Stack copies of a layer along a lattice vector, with optional rotations and lateral shifts. |
-| `utils unit-cell` | Generate primitive and conventional CIF cells and report the space group. |
+| `utils cells` | Generate primitive and conventional CIF cells and report the space group. |
 | `utils compare` | Test whether two structures are equivalent, or search the Materials Project for a match (Pymatgen `StructureMatcher`). |
 | `utils relax` | Relax atomic positions, or positions and cell, with MACE. |
 | `workflow` | Optionally relax a stacked structure, apply in-plane strain, compress along z, and do a final variable-cell relaxation. |
@@ -109,10 +108,10 @@ twod2threed utils stack layer.xyz -n 3 --rotations 0 30 -o stacked_rot.xyz
   and the cell is **not** changed. The result is only periodic if the rotation is commensurate with the
   lattice. A warning is printed when rotations are used.
 
-## `utils unit-cell`
+## `utils cells`
 
 ```bash
-twod2threed utils unit-cell INPUT [-o OUTPUT_DIR] [--symprec 0.01] [--angle-tolerance 5.0] [--frame 0]
+twod2threed utils cells INPUT [-o OUTPUT_DIR] [--symprec 0.01] [--angle-tolerance 5.0] [--frame 0]
 ```
 
 Writes `primitive.cif` and `conventional.cif` (and a converted input CIF if the input is not a CIF) and prints
@@ -164,7 +163,7 @@ If `STRUCTURE_2` is `MP` (or omitted), `STRUCTURE_1` is compared with the
 
 Requirements:
 
-- Install the client with `pip install mp-api`.
+- Install the client with `pip install ".[mp]"`.
 - You need a Materials Project API key. Set it in the `MP_API_KEY` environment variable, or pass `--api-key`.
   The environment variable is safer, because a key passed on the command line stays in your shell history.
 
