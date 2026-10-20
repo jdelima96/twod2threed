@@ -16,12 +16,4 @@ dist/
 
 .ipynb_checkpoints/
 
-results/
-outputs/
-*.traj
-*.log
-*.out
-*.err
-
 examples/
-examples_old/

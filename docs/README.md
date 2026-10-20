@@ -22,6 +22,7 @@ From the repository root:
 ```bash
 pip install .            # core dependencies
 pip install ".[mace]"    # plus MACE, required for `relax` and `workflow`
+pip install mp-api       # optional, required to compare with the Materials Project
 ```
 
 Main dependencies: `numpy`, `ase`, `pymatgen`, `torch` and `mace-torch`. A recent ASE is required
@@ -47,7 +48,7 @@ The input of `workflow` can be any structure readable by ASE; it does not have t
 |---|---|
 | `utils stack` | Stack copies of a layer along a lattice vector, with optional rotations and lateral shifts. |
 | `utils unit-cell` | Generate primitive and conventional CIF cells and report the space group. |
-| `utils compare` | Test whether two structures are equivalent (Pymatgen `StructureMatcher`). |
+| `utils compare` | Test whether two structures are equivalent, or search the Materials Project for a match (Pymatgen `StructureMatcher`). |
 | `utils relax` | Relax atomic positions, or positions and cell, with MACE. |
 | `workflow` | Optionally relax a stacked structure, apply in-plane strain, compress along z, and do a final variable-cell relaxation. |
 
@@ -120,15 +121,66 @@ the space group, lattice parameters and angles.
 ## `utils compare`
 
 ```bash
-twod2threed utils compare STRUCTURE_1 STRUCTURE_2 [--ltol 0.2] [--stol 0.3] [--angle-tol 5.0]
-                                                  [--symprec 0.01] [--sym-angle-tol 5.0]
+twod2threed utils compare STRUCTURE_1 [STRUCTURE_2 | MP] [--ltol 0.2] [--stol 0.3] [--angle-tol 5.0]
+                                                         [--symprec 0.01] [--sym-angle-tol 5.0]
+                                                         [--api-key KEY] [--mp-filter {formula,chemsys}]
+                                                         [--download-dir DIR] [--no-download]
+```
+
+`compare` has two modes, chosen by the second argument.
+
+### Compare two structure files
+
+```bash
+twod2threed utils compare relaxation/relaxed.xyz C_mp-66_primitive.cif --ltol 0.2 --stol 0.3 --angle-tol 5
 ```
 
 Prints the formula, number of atoms, space group, lattice parameters and angles of each structure, then
-whether they match. The exit status is `0` for a match and `1` otherwise, so it can be used in scripts.
+whether they match.
+
+### Compare with the Materials Project
+
+```bash
+export MP_API_KEY=your_api_key
+twod2threed utils compare relaxation/relaxed.xyz MP --ltol 0.2 --stol 0.3 --angle-tol 5
+```
+
+If `STRUCTURE_2` is `MP` (or omitted), `STRUCTURE_1` is compared with the
+[Materials Project](https://next-gen.materialsproject.org/) database:
+
+- The candidates are the entries with the same reduced formula (`--mp-filter formula`, the default) or with the
+  same set of elements (`--mp-filter chemsys`).
+- Candidates are tested from the most stable to the least stable (energy above hull), and the search **stops at
+  the first match**.
+- The report shows the Materials Project ID, space group, lattice, energy above hull, and how many candidates
+  were checked.
+- The matching structure is saved in `--download-dir` (default: the current directory) as
+  `<formula>_<material_id>_<cell_type>.cif`, for example `C_mp-66_primitive.cif`. `<cell_type>` is detected
+  from the structure returned by the Materials Project (`primitive`, `conventional`, `supercell` or
+  `unknown`). Use `--no-download` to skip the download. Use `--no-download` to skip it.
+- The match does not depend on the cell choice: `StructureMatcher` reduces both structures to their primitive
+  cells before comparing, so a supercell of your structure can still match. The downloaded file is always the
+  structure as served by the Materials Project. 
+
+Requirements:
+
+- Install the client with `pip install mp-api`.
+- You need a Materials Project API key. Set it in the `MP_API_KEY` environment variable, or pass `--api-key`.
+  The environment variable is safer, because a key passed on the command line stays in your shell history.
+
+Notes:
+
+- `StructureMatcher` only matches structures with the same reduced composition, so `--mp-filter chemsys`
+  returns the same matches as `formula`; it only downloads more candidates and is slower.
+- The Materials Project is queried over the network, so the comparison needs internet access.
+
+### Options and exit status
 
 `--ltol`, `--stol` and `--angle-tol` control the match. `--symprec` and `--sym-angle-tol` only control the
 space-group detection that is reported; they do not affect the result.
+
+The exit status is `0` for a match and `1` otherwise (including a missing API key or no match), so it can be
+used in scripts.
 
 ## `utils relax`
 

@@ -14,6 +14,7 @@ authors = [
 ]
 dependencies = [
     "ase>=3.29.0",
+    "mp_api>=0.47.0",
     "numpy>=2.5.3",
     "torch>=2.10.0",
     "torch-dftd>=0.5.3",

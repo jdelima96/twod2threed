@@ -255,20 +255,30 @@ def _add_compare_parser(
 
     compare = subparsers.add_parser(
         "compare",
-        help="Compare two CIF structures for structural equivalence.",
+        help=(
+            "Compare a structure with another structure file or with the "
+            "Materials Project database."
+        ),
         description=(
-            "Compare two CIF structures using Pymatgen "
-            "StructureMatcher."
+            "Compare two structures using Pymatgen StructureMatcher. If "
+            "STRUCTURE_2 is 'MP' (or omitted), STRUCTURE_1 is compared with "
+            "the Materials Project database instead, stopping at the first "
+            "match and reporting its material ID."
         ),
     )
-
+       
     compare.add_argument(
         "structure_1",
-        help="First CIF structure.",
+        help="First structure.",
     )
     compare.add_argument(
         "structure_2",
-        help="Second CIF structure.",
+        nargs="?",
+        default=None,
+        help=(
+            "Second structure file, or 'MP' to search the Materials Project "
+            "(also the behavior when omitted)."
+        ),
     )
     compare.add_argument(
         "--ltol",
@@ -300,26 +310,85 @@ def _add_compare_parser(
         default=5.0,
         help="Symmetry angle tolerance in degrees for the reported space groups.",
     )
+    compare.add_argument(
+        "--api-key",
+        default=None,
+        help=(
+            "Materials Project API key. Defaults to the MP_API_KEY "
+            "environment variable, which is safer than passing the key "
+            "on the command line."
+        ),
+    )
+    compare.add_argument(
+        "--mp-filter",
+        choices=["formula", "chemsys"],
+        default="formula",
+        help=(
+            "Materials Project candidates: entries with the same reduced "
+            "formula ('formula') or with the same set of elements "
+            "('chemsys')."
+        ),
+    )
+    compare.add_argument(
+        "--download-dir",
+        default=".",
+        help=(
+            "Directory where the matching Materials Project structure is "
+            "saved as <formula>_<material_id>_<cell_type>.cif, e.g. "
+            "C_mp-66_primitive.cif (default: current directory)."
+        ),
+    )
+    compare.add_argument(
+        "--no-download",
+        action="store_true",
+        help="Do not save the matching Materials Project structure.",
+    )
 
     compare.set_defaults(handler=_run_compare)
 
 
 def _run_compare(args: argparse.Namespace) -> None:
-    """Run the compare mode; exit with status 1 when structures differ."""
-    from .matching import compare_structures, format_match_result
-
-    result = compare_structures(
-        args.structure_1,
-        args.structure_2,
-        ltol=args.ltol,
-        stol=args.stol,
-        angle_tol=args.angle_tol,
-        symprec=args.symprec,
-        sym_angle_tol=args.sym_angle_tol,
+    """Run the compare mode; exit with status 1 when there is no match."""
+    from .matching import (
+        compare_structures,
+        compare_with_materials_project,
+        format_match_result,
+        format_mp_match_result,
     )
-    print(format_match_result(result))
 
-    if not result.match:
+    use_mp = args.structure_2 is None or args.structure_2.upper() == "MP"
+
+    if use_mp:
+        try:
+            mp_result = compare_with_materials_project(
+                args.structure_1,
+                api_key=args.api_key,
+                mp_filter=args.mp_filter,
+                ltol=args.ltol,
+                stol=args.stol,
+                angle_tol=args.angle_tol,
+                symprec=args.symprec,
+                sym_angle_tol=args.sym_angle_tol,
+                download_dir=None if args.no_download else args.download_dir,
+            )
+        except (ValueError, ImportError) as exc:
+            raise SystemExit(f"error: {exc}") from None
+        print(format_mp_match_result(mp_result))
+        matched = mp_result.match
+    else:
+        result = compare_structures(
+            args.structure_1,
+            args.structure_2,
+            ltol=args.ltol,
+            stol=args.stol,
+            angle_tol=args.angle_tol,
+            symprec=args.symprec,
+            sym_angle_tol=args.sym_angle_tol,
+        )
+        print(format_match_result(result))
+        matched = result.match
+
+    if not matched:
         raise SystemExit(1)
 
 
@@ -375,17 +444,13 @@ def _add_relax_parser(
         "--trajectory",
         help="Optional optimizer trajectory path.",
     )
-    # relax.add_argument(
-    #     "--logfile",
-    #     help="Optional optimizer log path.",
-    # )
     relax.add_argument(
-            "--logfile",
-            default="-",
-            help=(
-                "Optimizer log file. The default, '-', prints the optimizer "
-                "log to standard output together with the rest of the output."
-            ),
+        "--logfile",
+        default="-",
+        help=(
+            "Optimizer log file. The default, '-', prints the optimizer "
+            "log to standard output together with the rest of the output."
+        ),
     )
     relax.add_argument(
         "--max-steps",
