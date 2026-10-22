@@ -11,6 +11,7 @@ from ase import Atoms
 from ase.io import write as ase_write
 
 from .conversion import load_structure
+from .lattice import STACK_TYPES, identify_lattice, stack_type_shifts
 
 _AXIS_TO_INDEX = {"a": 0, "b": 1, "c": 2}
 
@@ -169,6 +170,11 @@ class StackResult:
     frac_shifts: tuple[tuple[float, float], ...]
     input_cell_lengths: tuple[float, float, float]
     output_cell_lengths: tuple[float, float, float]
+    stack_type: str | None = None
+    lattice_type: str | None = None
+    lattice_pearson: str | None = None
+    primitive_cells: int | None = None
+    notes: tuple[str, ...] = ()
 
 
 def stack_structure(
@@ -181,6 +187,11 @@ def stack_structure(
     center: bool = False,
     rotations: Sequence[float] | None = None,
     frac_shifts: Sequence[Sequence[float]] | None = None,
+    stack_type: str | None = None,
+    symprec: float = 1.0e-2,
+    angle_tolerance: float = 5.0,
+    length_tol: float = 1.0e-2,
+    lattice_angle_tol: float = 1.0,
     frame: int | str = 0,
 ) -> StackResult:
     """Read a layer, stack it, and write the stacked structure to disk.
@@ -194,6 +205,18 @@ def stack_structure(
         (e.g. ``.xyz``, ``.cif``, ``.vasp``).
     num_layers, separation, axis, center, rotations, frac_shifts
         See :meth:`LayerStacker.build_stack`.
+    stack_type
+        Predefined stacking: ``"aa"``, ``"aaa"``, ``"ab"``, ``"aba"`` or
+        ``"abc"``. For the types with shifts the 2D Bravais lattice of the
+        layer is identified and the stacking is built for it. When given,
+        ``num_layers``, ``rotations`` and ``frac_shifts`` are ignored: the
+        number of layers is 2 for AA and AB, and 3 for AAA, ABA and ABC.
+    symprec, angle_tolerance
+        Symmetry tolerances (Angstrom, degrees) used to identify the
+        primitive cell of the layer when ``stack_type`` is given.
+    length_tol, lattice_angle_tol
+        Relative length tolerance and angle tolerance (degrees) used to
+        classify the 2D lattice when ``stack_type`` is given.
     frame
         Frame index for multi-structure input files.
     """
@@ -201,6 +224,41 @@ def stack_structure(
     output_path = Path(output_path)
 
     layer = load_structure(input_path, frame=frame)
+
+    lattice_type = lattice_pearson = None
+    primitive_cells = None
+    notes: tuple[str, ...] = ()
+    stack_label = None
+    if stack_type is not None:
+        if axis not in _AXIS_TO_INDEX:
+            raise ValueError("axis must be one of 'a', 'b', or 'c'.")
+        if stack_type.lower() not in STACK_TYPES:
+            raise ValueError(
+                f"Unknown stack type {stack_type!r}; choose from "
+                f"{tuple(STACK_TYPES)}."
+            )
+        axis_index = _AXIS_TO_INDEX[axis]
+        lattice = None
+        if stack_type.lower() not in ("aa", "aaa"):
+            # AA and AAA need no shifts, so the lattice is not identified.
+            lattice = identify_lattice(
+                layer,
+                axis_index,
+                symprec=symprec,
+                angle_tolerance=angle_tolerance,
+                length_tol=length_tol,
+                angle_tol=lattice_angle_tol,
+            )
+            lattice_type = lattice.lattice_type
+            lattice_pearson = lattice.pearson_symbol
+            primitive_cells = lattice.primitive_cells
+        frac_shifts, stack_notes = stack_type_shifts(
+            layer, axis_index, lattice, stack_type
+        )
+        num_layers = len(frac_shifts) + 1
+        rotations = None
+        stack_label = STACK_TYPES[stack_type.lower()]
+        notes = tuple(stack_notes)
     stacked = LayerStacker(layer).build_stack(
         num_layers=num_layers,
         axis=axis,
@@ -229,6 +287,11 @@ def stack_structure(
         ),
         input_cell_lengths=tuple(float(x) for x in layer.cell.lengths()),
         output_cell_lengths=tuple(float(x) for x in stacked.cell.lengths()),
+        stack_type=stack_label,
+        lattice_type=lattice_type,
+        lattice_pearson=lattice_pearson,
+        primitive_cells=primitive_cells,
+        notes=notes,
     )
 
 
@@ -251,6 +314,17 @@ def format_stack_result(result: StackResult) -> str:
         f"Input cell lengths:    {_fmt(result.input_cell_lengths)} (Å)",
         f"Output cell lengths:   {_fmt(result.output_cell_lengths)} (Å)",
     ]
+    if result.stack_type is not None:
+        lines.insert(
+            7,
+            f"Stacking type:         {result.stack_type}",
+        )
+        lines.insert(
+            8,
+            f"2D lattice:            {result.lattice_type} "
+            f"({result.lattice_pearson}), "
+            f"{result.primitive_cells} primitive cell(s) in the input cell",
+        )
     if any(result.rotations):
         lines.append(
             f"Rotations (deg):       {', '.join(f'{r:g}' for r in result.rotations)}"
@@ -261,6 +335,8 @@ def format_stack_result(result: StackResult) -> str:
             "the lattice."
         )
     if any(any(s) for s in result.frac_shifts):
-        shifts = "; ".join(f"({s[0]:g}, {s[1]:g})" for s in result.frac_shifts)
+        shifts = "; ".join(f"({s[0]:.8g}, {s[1]:.8g})" for s in result.frac_shifts)
         lines.append(f"Fractional shifts:     {shifts}")
+    for note in result.notes:
+        lines.append(f"NOTE: {note}")
     return "\n".join(lines)

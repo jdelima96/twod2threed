@@ -48,9 +48,10 @@ def _add_stack_parser(
         "stack",
         help="Build a stacked structure from a single layer.",
         description=(
-            "Stack copies of a layer along a lattice vector, with optional "
-            "per-layer rotations and lateral shifts. The output can be used "
-            "as input for 'twod2threed workflow'."
+            "Stack copies of a layer along a lattice vector. The stacking "
+            "is either defined manually (--num-layers, --rotations, "
+            "--shifts) or generated for a predefined type (--stack-type). "
+            "The output can be used as input for 'twod2threed workflow'."
         ),
     )
 
@@ -71,8 +72,11 @@ def _add_stack_parser(
         "-n",
         "--num-layers",
         type=int,
-        default=2,
-        help="Number of layers to stack.",
+        default=None,
+        help=(
+            "Number of layers to stack (default: 2). Ignored when "
+            "--stack-type is given."
+        ),
     )
     stack.add_argument(
         "-d",
@@ -105,7 +109,8 @@ def _add_stack_parser(
             "Rotation in degrees about the stacking direction for each "
             "layer after the first (num_layers - 1 values), given as a "
             "space- or comma-separated list, e.g. '--rotations 0 30' or "
-            "'--rotations 0,30'. Each angle is relative to the first layer."
+            "'--rotations 0,30'. Each angle is relative to the first layer. "
+            "Ignored when --stack-type is given."
         ),
     )
     stack.add_argument(
@@ -119,7 +124,54 @@ def _add_stack_parser(
             "(num_layers - 1 pairs), given as comma-separated pairs along "
             "the two lattice vectors perpendicular to the stacking axis, "
             "e.g. '--shifts 0,0 0.3333,0.3333'. Each shift is relative to "
-            "the first layer, not cumulative."
+            "the first layer, not cumulative. Ignored when --stack-type "
+            "is given."
+        ),
+    )
+    stack.add_argument(
+        "--stack-type",
+        type=str.lower,
+        choices=["aa", "aaa", "ab", "aba", "abc"],
+        default=None,
+        help=(
+            "Predefined stacking. For AB, ABA and ABC the 2D Bravais lattice "
+            "of the input is identified and the layer shifts are computed "
+            "for it. AA and AB have 2 layers; AAA, ABA and ABC have 3. "
+            "Overrides --num-layers, --rotations and --shifts, which are "
+            "ignored."
+        ),
+    )
+    stack.add_argument(
+        "--symprec",
+        type=float,
+        default=1.0e-2,
+        help=(
+            "Symmetry tolerance in Angstrom used to find the primitive cell "
+            "with --stack-type."
+        ),
+    )
+    stack.add_argument(
+        "--sym-angle-tol",
+        type=float,
+        default=5.0,
+        help="Symmetry angle tolerance in degrees used with --stack-type.",
+    )
+    stack.add_argument(
+        "--lattice-length-tol",
+        type=float,
+        default=1.0e-2,
+        help=(
+            "Relative tolerance on lattice-vector lengths when classifying "
+            "the 2D lattice with --stack-type."
+        ),
+    )
+    stack.add_argument(
+        "--lattice-angle-tol",
+        type=float,
+        default=1.0,
+        help=(
+            "Tolerance in degrees on the lattice angle when classifying the "
+            "2D lattice with --stack-type."
         ),
     )
     stack.add_argument(
@@ -164,15 +216,38 @@ def _run_stack(args: argparse.Namespace) -> None:
         else None
     )
 
+    if args.stack_type is not None:
+        ignored = [
+            option
+            for option, value in (
+                ("--num-layers", args.num_layers),
+                ("--rotations", rotations),
+                ("--shifts", args.shifts),
+            )
+            if value is not None
+        ]
+        if ignored:
+            print(
+                f"NOTE: {', '.join(ignored)} ignored because --stack-type "
+                f"{args.stack_type} was given.\n"
+            )
+
+    num_layers = args.num_layers if args.num_layers is not None else 2
+
     result = stack_structure(
         args.input,
         args.output,
-        num_layers=args.num_layers,
+        num_layers=num_layers,
         separation=args.separation,
         axis=args.axis,
         center=args.center,
         rotations=rotations,
         frac_shifts=args.shifts,
+        stack_type=args.stack_type,
+        symprec=args.symprec,
+        angle_tolerance=args.sym_angle_tol,
+        length_tol=args.lattice_length_tol,
+        lattice_angle_tol=args.lattice_angle_tol,
         frame=parse_frame(args.frame),
     )
     print(format_stack_result(result))
@@ -266,7 +341,7 @@ def _add_compare_parser(
             "match and reporting its material ID."
         ),
     )
-       
+     
     compare.add_argument(
         "structure_1",
         help="First structure.",
