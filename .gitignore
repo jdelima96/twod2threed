@@ -17,3 +17,5 @@ dist/
 .ipynb_checkpoints/
 
 examples/
+
+*.html
