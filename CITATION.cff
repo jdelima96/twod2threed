@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "2DTo3D"
-message: "If you use 2DTo3D in your research, please cite the associated software release."
+message: "If you use 2DTo3D in your research, please cite the main text of the associated publication."
 type: software
 authors:
   - family-names: "Lima"
@@ -22,12 +22,12 @@ preferred-citation:
       given-names: "Raphael M."
     - family-names: "Woellner"
       given-names: "Cristiano F."
-  doi: " "
-  journal: " "
-  month: 11
-  start: 1
-  end: 15  
+  doi:
+  journal:
+  month: 
+  start: 
+  end:   
   title: "2DTo3D: An Automated Machine-Learning Workflow for Exploring Compression-Induced Transformations of Layered Materials"
-  issue: 2
-  volume: 10
+  issue: 
+  volume: 
   year: 2026
