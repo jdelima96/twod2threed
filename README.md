@@ -25,7 +25,7 @@ pip install ".[mp]"      # optional, required to compare structures with the Mat
 
 ## Examples
 
-See the `examples` directory for usage examples.
+See the [`examples`](https://github.com/jdelima96/twod2threed/tree/main/examples) directory for usage examples.
 
 ## Package architecture
 
