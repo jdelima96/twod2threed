@@ -1,5 +1,3 @@
-# 2DTo3D
-
 <!-- Dark mode logo -->
 <img src="logo.png" alt="Dark Logo" width="250">
 
