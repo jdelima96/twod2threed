@@ -377,22 +377,6 @@ All files are written to the output directory (`--output-dir`, default `results`
 | `compressed.xyz` | Structure at the end of the compression. |
 | `final_3d.xyz` | Final structure after the variable-cell relaxation. |
 
-
-## Python API
-
-```python
-from twod2threed import TwoDTo3DWorkflow, stack_layers
-from twod2threed.workflow import create_mace_calculator
-from ase.io import read
-
-layer = read("layer.xyz")
-stacked = stack_layers(layer, num_layers=3, separation=3.0, center=True)
-
-calculator = create_mace_calculator(model="medium", device="cuda")
-workflow = TwoDTo3DWorkflow(stacked, calculator, relax_mode="positions", output_dir="results")
-final = workflow.run()
-```
-
 ## Notes and limitations
 
 - Results on CPU can differ slightly from CUDA results because of floating-point differences. A warning is printed when running on CPU.
