@@ -1,5 +1,5 @@
 <!-- Dark mode logo -->
-<img src="logo.png" alt="Dark Logo" width="250">
+<p align="center"><img src="logo.png" alt="Dark Logo" width="250"></p>
 
 A Python package for exploring compression-induced transformations of layered materials using universal machine-learning interatomic potentials. 
 
