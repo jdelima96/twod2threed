@@ -393,8 +393,8 @@ If you use this package in your research, please cite:
 ```bibtex
 @misc{deLima20262dto3d,
   title = {2DTo3D: An Automated Machine-Learning Workflow for Exploring Compression-Induced Transformations of Layered Materials},
-  url = {https://arxiv.org/},
-  DOI = { },
+  url = {https://arxiv.org/abs/2612.26576},
+  doi = {10.48550/ARXIV.2612.26576},
   publisher = {arXiv},
   author = {de Lima, Jhionathan and Tromer, Raphael M. and Woellner, Cristiano F.},
   year = {2026},
